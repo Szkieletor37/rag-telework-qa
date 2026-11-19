@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 import yaml
 
-from src.config import setup_environment, DB_DIR, QUESTION_DIR, get_generation_and_retrieval_config, RESULTS_DIR, RESULTS_TMP_DIR
+from src.config import setup_environment, DB_DIR, QUESTION_DIR, get_default_eval_config, RESULTS_DIR, RESULTS_TMP_DIR
 from src.utils import get_win_host
 from src.rag.vector_store import init_chroma_client, get_chroma_collection
 from src.rag.core import rag_core_pipeline
@@ -21,24 +21,73 @@ logger.setLevel(DEBUG)
 
 def make_parser() -> Any:
     """parserをargparseで作成する関数"""
-    pass
+    parser = argparse.ArgumentParser()
+
+    # 実行時オプション
+    # default=None にして、config.py::get_default_config() からデフォルト値を取る
+    #   action='store_true' だと default=False になってしまう
+    #   その回避のためだけに action=argparse.BooleadOptionalAction にしている（よくなさそう）
+    parser.add_argument(
+        '--debug',
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="デバッグ実行"
+    )
+
+    # 質問のファイル指定
+    parser.add_argument(
+        '--question-file',
+        type=Path,
+        help="質問ファイルの指定"
+    )
+
+    # Retrieval （検索）
+    parser.add_argument(
+        '--top-k',
+        type=int,
+        help='検索時のチャンクの上位何件を取得するか'
+    )
+
+    # generation（生成）
+    parser.add_argument(
+        '--generation-model',
+        choices=['gemini-3.5-flash-lite'],
+        help="回答生成時のモデル"
+    )
+    parser.add_argument(
+        '--temperature',
+        type=float,
+        help="推論時の temperature"
+    )
+    parser.add_argument(
+        '--generation-prompt-path',
+        type=Path,
+        help="回答生成時の prompt の path"
+    )
+
+    return parser
 
 def load_yaml(yaml_path: Path) -> Any:
     """yamlファイルを読み込み、構造体に変換する関数"""
     with yaml_path.open("r", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
-def cli_eval() -> Any:
+def cli_eval(argv=None) -> Any:
     """CLIでYAMLファイルの質問を読み込み、1問ずつRAGに処理させて回答を保存する関数"""
 
     # 実験結果に関わるパラメータ（results/.../*.json に保存するもの）
-    config = get_generation_and_retrieval_config()
+    config = get_default_eval_config()
 
     # 実行時のみ必要な option （*.json に保存しない）
     run_options = {
         "is_test": True,
     }
-    #args = make_parser().parse_args(argv)
+
+    # デフォルトの値は config.py の get_default_config() で指定
+    # 引数で指定があった option は、デフォルトのものを上書きする
+    args = make_parser().parse_args(argv)
+    build_inference_config(args)
+    
 
     logger.debug("cli_eval()の処理を開始します……")
 

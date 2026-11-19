@@ -2,6 +2,7 @@ import hashlib
 from logging import basicConfig, getLogger
 import os
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 
@@ -68,7 +69,7 @@ def get_prompt_metadata(prompt_path: Path) -> dict:
 
 def get_indexing_config() -> dict:
     return {
-        "debug": True,
+        "debug": False,
         "embedding": {
             "model_name": EMBEDDING_MODEL
         },
@@ -81,20 +82,28 @@ def get_indexing_config() -> dict:
         }
     }
 
-def get_generation_and_retrieval_config() -> dict:
+def get_default_inference_config() -> dict:
 
     return {
+        "debug": False,
+        "question_file": QUESTION_DIR / "simple.yaml",
         "generation": {
             "model_name": INFERENCE_MODEL,
             "temperature": INFERENCE_MODEL_TEMPERATURE,
             "prompt": get_prompt_metadata(INFERENCE_PROMPT_PATH)
         },
         "retrieval": {
-            "collection_name": "local_md_fixed_size",
+            #"collection_name": "local_md_langchain_markdown-header",
             "top_k": TOP_K,
-            "embedding_model": EMBEDDING_MODEL,
+            #"embedding_model": EMBEDDING_MODEL,
         },
     }
+
+def build_eval_config(args: Any) -> Any:
+    config = get_default_eval_config()
+    overrides = {k: v for k, v in vars(args).items() if v is not None}
+    config.update(overrides)
+    return config
 
 
 def setup_environment() -> None:
@@ -104,5 +113,3 @@ def setup_environment() -> None:
     FORMATTER = '[%(levelname)s %(asctime)s] [%(funcName)s] - %(message)s'
     # basicConfig は何も設定されてないときのみ有効
     basicConfig(format=FORMATTER)
-
-
