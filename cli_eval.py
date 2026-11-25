@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 import yaml
 
-from src.config import setup_environment, DB_DIR, QUESTION_DIR, build_inference_config, get_default_eval_config, RESULTS_DIR, RESULTS_TMP_DIR
+from src.config import setup_environment, DB_DIR, QUESTION_DIR, build_inference_config, RESULTS_DIR, RESULTS_TMP_DIR
 from src.utils import get_win_host
 from src.rag.vector_store import init_chroma_client, get_chroma_collection
 from src.rag.core import rag_core_pipeline
@@ -24,14 +24,15 @@ def make_parser() -> Any:
     parser = argparse.ArgumentParser()
 
     # 実行時オプション
-    # default=None にして、config.py::get_default_config() からデフォルト値を取る
-    #   action='store_true' だと default=False になってしまう
-    #   その回避のためだけに action=argparse.BooleadOptionalAction にしている（よくなさそう）
     parser.add_argument(
-        '--debug',
-        action=argparse.BooleanOptionalAction,
-        default=None,
-        help="デバッグ実行"
+        '--save-dir',
+        type=Path,
+        help="保存先ディレクトリの指定"
+    )
+    parser.add_argument(
+        '--log-level',
+        choices=['DEBUG', 'INFO'],
+        help="logger のレベルの指定"
     )
 
     # 質問のファイル指定
@@ -54,12 +55,12 @@ def make_parser() -> Any:
 
     # generation（生成）
     parser.add_argument(
-        'model-name',
+        '--model-name',
         choices=['gemini-3.5-flash-lite'],
         help="回答生成時のモデル"
     )
     parser.add_argument(
-        'temperature',
+        '--temperature',
         type=float,
         help="推論時の temperature"
     )
