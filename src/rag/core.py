@@ -124,7 +124,7 @@ def rag_core_pipeline(query_texts: Any, win_host: Any, chroma_collection: Any, c
     for query_text, retrieved_contexts_per_query in zip(query_texts, retrieved_contexts):
 
         # 推論させるためのプロンプトを組み立てる
-        inference_prompt_template = config["generation"]["prompt"]["system_prompt_template"]
+        inference_prompt_template = config["generation"]["prompt"]["template_prompt_content"]
         inference_prompt_rendered = build_inference_prompt(inference_prompt_template, query_text, retrieved_contexts_per_query)
 
         logger.debug("推論用プロンプト:")

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 import yaml
 
-from src.config import setup_environment, DB_DIR, QUESTION_DIR, get_default_eval_config, RESULTS_DIR, RESULTS_TMP_DIR
+from src.config import setup_environment, DB_DIR, QUESTION_DIR, build_inference_config, get_default_eval_config, RESULTS_DIR, RESULTS_TMP_DIR
 from src.utils import get_win_host
 from src.rag.vector_store import init_chroma_client, get_chroma_collection
 from src.rag.core import rag_core_pipeline
@@ -47,15 +47,19 @@ def make_parser() -> Any:
         type=int,
         help='検索時のチャンクの上位何件を取得するか'
     )
+    parser.add_argument(
+        '--collection-name',
+        help='検索対象の chroma collection の名前'
+    )
 
     # generation（生成）
     parser.add_argument(
-        '--generation-model',
+        'model-name',
         choices=['gemini-3.5-flash-lite'],
         help="回答生成時のモデル"
     )
     parser.add_argument(
-        '--temperature',
+        'temperature',
         type=float,
         help="推論時の temperature"
     )
@@ -75,25 +79,28 @@ def load_yaml(yaml_path: Path) -> Any:
 def cli_eval(argv=None) -> Any:
     """CLIでYAMLファイルの質問を読み込み、1問ずつRAGに処理させて回答を保存する関数"""
 
-    # 実験結果に関わるパラメータ（results/.../*.json に保存するもの）
-    config = get_default_eval_config()
-
-    # 実行時のみ必要な option （*.json に保存しない）
-    run_options = {
-        "is_test": True,
-    }
-
-    # デフォルトの値は config.py の get_default_config() で指定
-    # 引数で指定があった option は、デフォルトのものを上書きする
     args = make_parser().parse_args(argv)
-    build_inference_config(args)
-    
+
+    inference_config = build_inference_config(
+        model_name=getattr(args, "model_name", None),
+        temperature=getattr(args, "temperature", None),
+        generation_prompt_path=getattr(args, "generation_prompt_path", None),
+        top_k=getattr(args, "top_k", None),
+        collection_name=getattr(args, "collection_name", None),
+    )
+
+    run_options = {
+        "run_options": {
+            "save_dir": args.save_dir,
+            "log_level": args.log_level
+        }
+    }
 
     logger.debug("cli_eval()の処理を開始します……")
 
     chroma_client = init_chroma_client(DB_DIR)
 
-    chroma_collection = get_chroma_collection(chroma_client, config["retrieval"]["collection_name"])
+    chroma_collection = get_chroma_collection(chroma_client, inference_config["retrieval"]["collection_name"])
 
     indexing_config = {
         "indexing_config": chroma_collection.metadata
@@ -108,12 +115,18 @@ def cli_eval(argv=None) -> Any:
     logger.debug(win_host)
 
     query_texts = [question_entry["question"] for question_entry in evaluation_dataset]
-    results = rag_core_pipeline(query_texts, win_host, chroma_collection, config)
+    results = rag_core_pipeline(query_texts, win_host, chroma_collection, inference_config)
 
     metadata = generate_metadata(execution_source="cli")
 
-    save_experiment_result(evaluation_dataset, results, metadata, (config | indexing_config), run_options)
-
+    save_experiment_result(
+        evaluation_dataset,
+        results,
+        metadata,
+        inference_config,
+        indexing_config,
+        run_options
+    )
 
     logger.debug("完了: cli_eval()のすべての処理が完了しました。")
 

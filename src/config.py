@@ -56,14 +56,16 @@ INFERENCE_MODEL_TEMPERATURE = 0.1
 TOP_K = 3
 EMBEDDING_MODEL = "nomic-embed-text"
 
-def get_prompt_metadata(prompt_path: Path) -> dict:
+def get_generation_prompt_info(prompt_path: Path) -> dict:
+    """回答生成時のプロンプトの内容等を取得する関数
+    """
     content = prompt_path.read_text(encoding="utf-8")
     # 内容のSHA-256ハッシュを計算（最初の12桁を使用）
     prompt_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()[:12]
     return {
-        "template_id": prompt_path.name,
-        "template_hash": prompt_hash,
-        "system_prompt_template": content,
+        "template_prompt_path": f"{prompt_path}",
+        "template_prompt_hash": prompt_hash,
+        "template_prompt_content": content,
     }
 
 
@@ -83,26 +85,42 @@ def get_indexing_config() -> dict:
     }
 
 def get_default_inference_config() -> dict:
+    """推論用のデフォルトの config を返す関数
+    """
 
     return {
-        "debug": False,
-        "question_file": QUESTION_DIR / "simple.yaml",
         "generation": {
             "model_name": INFERENCE_MODEL,
             "temperature": INFERENCE_MODEL_TEMPERATURE,
-            "prompt": get_prompt_metadata(INFERENCE_PROMPT_PATH)
+            "prompt": get_generation_prompt_info(INFERENCE_PROMPT_PATH)
         },
         "retrieval": {
-            #"collection_name": "local_md_langchain_markdown-header",
             "top_k": TOP_K,
-            #"embedding_model": EMBEDDING_MODEL,
+            "collection_name": "local_md_langchain_markdown-header"
         },
     }
 
-def build_eval_config(args: Any) -> Any:
-    config = get_default_eval_config()
-    overrides = {k: v for k, v in vars(args).items() if v is not None}
-    config.update(overrides)
+def build_inference_config(model_name, temperature, generation_prompt_path, top_k, collection_name) -> Any:
+    """推論用の config の dict を、デフォルトの設定のうち引数指定があったものは上書きして返す関数
+    """
+
+    config = get_default_inference_config()
+
+    if model_name is not None:
+        config["generation"]["model_name"] = model_name
+
+    if temperature is not None:
+        config["generation"]["temperature"] = temperature
+
+    if generation_prompt_path is not None:
+        config["generation"]["prompt"] = get_generation_prompt_info(generation_prompt_path)
+
+    if top_k is not None:
+        config["retrieval"]["top_k"] = top_k
+
+    if collection_name is not None:
+        config["retrieval"]["collection_name"] = collection_name
+
     return config
 
 

@@ -27,7 +27,7 @@ def generate_metadata(execution_source: str, description="") -> dict:
 
 
 
-def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any, config: Any, run_options: dict) -> None:
+def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any, inference_config: Any, indexing_config: Any, run_options: dict) -> None:
     """ 評価セット（質問、模範解答等）, 推論結果（検索Top-Kチャンク、回答）, パラメータを、JSONファイルとして保存する"""
 
     jst_timestamp = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y%m%d_%H%M%S")
@@ -46,7 +46,7 @@ def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any,
 
         data = {
             "metadata": metadata,
-            "config": config,
+            "config": inference_config | indexing_config | run_options,
             "results": [question_entry | result]
         }
 
