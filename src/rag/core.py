@@ -100,7 +100,7 @@ def generate_answer(inference_prompt: str, inference_model: Any, temperature: An
     return thought_process, generated_answer
 
 
-def rag_core_pipeline(query_texts: Any, win_host: Any, chroma_collection: Any, config: dict)->Any:
+def rag_core_pipeline(query_texts: Any, win_host: Any, chroma_collection: Any, inference_config: dict, indexing_config: dict)->Any:
     """
     RAGのコアの部分を処理する関数
     """
@@ -108,14 +108,14 @@ def rag_core_pipeline(query_texts: Any, win_host: Any, chroma_collection: Any, c
     # 質問クエリを埋め込みベクトル化
     logger.debug("質問クエリのベクタ化を開始")
     logger.debug(f"type : {type(query_texts)}, value: {query_texts}")
-    query_embeddeds = get_embeddings(query_texts, win_host, embedding_model=config["retrieval"]["embedding_model"])
+    query_embeddeds = get_embeddings(query_texts, win_host, embedding_model=indexing_config["embedding.model_name"])
     logger.debug("完了: 質問クエリのベクタ化")
     logger.debug(f"{type(query_embeddeds)}")
 
     # 検索
     logger.debug("chroma_db をベクトル検索して、上位 TOP_K 件のチャンクを取得")
-    retrieved_contexts = retrieve_chunks(chroma_collection, query_embeddeds, top_k=config["retrieval"]["top_k"])
-    logger.debug(f"完了: chroma_db をベクトル検索して、上位 TOP_K: {config["retrieval"]["top_k"]} 件のチャンクを取得")
+    retrieved_contexts = retrieve_chunks(chroma_collection, query_embeddeds, top_k=inference_config["retrieval"]["top_k"])
+    logger.debug(f"完了: chroma_db をベクトル検索して、上位 TOP_K: {inference_config["retrieval"]["top_k"]} 件のチャンクを取得")
 
     logger.debug(f"retrieved_contexts: {retrieved_contexts}")
 
@@ -124,14 +124,14 @@ def rag_core_pipeline(query_texts: Any, win_host: Any, chroma_collection: Any, c
     for query_text, retrieved_contexts_per_query in zip(query_texts, retrieved_contexts):
 
         # 推論させるためのプロンプトを組み立てる
-        inference_prompt_template = config["generation"]["prompt"]["template_prompt_content"]
+        inference_prompt_template = inference_config["generation"]["prompt"]["template_prompt_content"]
         inference_prompt_rendered = build_inference_prompt(inference_prompt_template, query_text, retrieved_contexts_per_query)
 
         logger.debug("推論用プロンプト:")
         logger.debug(inference_prompt_rendered)
 
         # モデルに質問文と検索結果を埋め込んだプロンプトを渡し、推論させる
-        thought_process, generated_answer = generate_answer(inference_prompt_rendered, config["generation"]["model_name"], config["generation"]["temperature"])
+        thought_process, generated_answer = generate_answer(inference_prompt_rendered, inference_config["generation"]["model_name"], inference_config["generation"]["temperature"])
 
         result = {
             "rendered_prompt": inference_prompt_rendered,

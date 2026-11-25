@@ -63,7 +63,7 @@ def get_generation_prompt_info(prompt_path: Path) -> dict:
     # 内容のSHA-256ハッシュを計算（最初の12桁を使用）
     prompt_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()[:12]
     return {
-        "template_prompt_path": f"{prompt_path}",
+        "template_prompt_path": str(prompt_path),
         "template_prompt_hash": prompt_hash,
         "template_prompt_content": content,
     }
@@ -100,6 +100,12 @@ def get_default_inference_config() -> dict:
         },
     }
 
+def get_default_run_options() -> dict:
+    return {
+        "save_dir": str(RESULTS_DIR),
+        "log_level": "DEBUG",
+    }
+
 def build_inference_config(model_name, temperature, generation_prompt_path, top_k, collection_name) -> Any:
     """推論用の config の dict を、デフォルトの設定のうち引数指定があったものは上書きして返す関数
     """
@@ -122,6 +128,24 @@ def build_inference_config(model_name, temperature, generation_prompt_path, top_
         config["retrieval"]["collection_name"] = collection_name
 
     return config
+
+
+def build_run_options(save_dir: Path, log_level: str) -> Any:
+    """検索・生成時の実行時オプションについて、デフォルトの値を取得し、引数で指定されたものは上書きする関数
+    """
+
+    run_options = get_default_run_options()
+
+    if save_dir is not None:
+        # JSON 保存時のために str に変換しておく
+        # 使用時は Path に変換して使用する
+        run_options["save_dir"] = str(save_dir)
+
+    if log_level is not None:
+        run_options["log_level"] = log_level
+
+    return run_options
+
 
 
 def setup_environment() -> None:

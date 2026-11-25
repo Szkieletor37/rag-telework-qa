@@ -32,13 +32,7 @@ def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any,
 
     jst_timestamp = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y%m%d_%H%M%S")
 
-    if run_options["is_test"]:
-        # test の場合は results/tmp/に保存し、git で追跡しない
-        save_dir = RESULTS_TMP_DIR
-    else:
-        save_dir = RESULTS_DIR
-
-    dir_path = save_dir / jst_timestamp
+    dir_path = Path(run_options["save_dir"]) / jst_timestamp
     dir_path.mkdir(parents=True)
 
     logger.debug("実験結果のJSONファイル出力を開始します")
@@ -46,7 +40,11 @@ def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any,
 
         data = {
             "metadata": metadata,
-            "config": inference_config | indexing_config | run_options,
+            "config": {
+                "indexing_config": indexing_config,
+                "inference_config": inference_config,
+                "run_options": run_options,
+            },
             "results": [question_entry | result]
         }
 
@@ -60,7 +58,7 @@ def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any,
                 ensure_ascii=False,
                 indent=2
             )
-    logger.debug(f"完了: 実験結果を{RESULTS_DIR / jst_timestamp}/ 下に出力しました。")
+    logger.debug(f"完了: 実験結果を{dir_path}/ 下に出力しました。")
 
     return
 

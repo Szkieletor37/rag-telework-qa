@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 import yaml
 
-from src.config import setup_environment, DB_DIR, QUESTION_DIR, build_inference_config, RESULTS_DIR, RESULTS_TMP_DIR
+from src.config import setup_environment, DB_DIR, QUESTION_DIR, build_inference_config, build_run_options, RESULTS_DIR, RESULTS_TMP_DIR
 from src.utils import get_win_host
 from src.rag.vector_store import init_chroma_client, get_chroma_collection
 from src.rag.core import rag_core_pipeline
@@ -50,6 +50,11 @@ def make_parser() -> Any:
     )
     parser.add_argument(
         '--collection-name',
+        choices=[
+            "local_md_custom_fixed-length",
+            "local_md_langchain_markdown-header",
+            "local_md_langchain_recursive-character",
+        ],
         help='検索対象の chroma collection の名前'
     )
 
@@ -90,12 +95,11 @@ def cli_eval(argv=None) -> Any:
         collection_name=getattr(args, "collection_name", None),
     )
 
-    run_options = {
-        "run_options": {
-            "save_dir": args.save_dir,
-            "log_level": args.log_level
-        }
-    }
+    run_options = build_run_options(
+        save_dir=getattr(args, "save_dir", None),
+        log_level=getattr(args, "log_level", None)
+    )
+    logger.debug(f"{run_options=}")
 
     logger.debug("cli_eval()の処理を開始します……")
 
@@ -103,9 +107,7 @@ def cli_eval(argv=None) -> Any:
 
     chroma_collection = get_chroma_collection(chroma_client, inference_config["retrieval"]["collection_name"])
 
-    indexing_config = {
-        "indexing_config": chroma_collection.metadata
-    }
+    indexing_config = chroma_collection.metadata
 
     #queries = load_yaml(args.yaml)
     evaluation_dataset = load_yaml(QUESTION_DIR / "simple.yaml")
@@ -116,7 +118,7 @@ def cli_eval(argv=None) -> Any:
     logger.debug(win_host)
 
     query_texts = [question_entry["question"] for question_entry in evaluation_dataset]
-    results = rag_core_pipeline(query_texts, win_host, chroma_collection, inference_config)
+    results = rag_core_pipeline(query_texts, win_host, chroma_collection, inference_config, indexing_config)
 
     metadata = generate_metadata(execution_source="cli")
 
