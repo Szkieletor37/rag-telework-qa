@@ -190,9 +190,14 @@ def init_chroma_client(db_path: Path):
 def create_chroma_collection(chroma_client: Any, collection_name: str, metadata: dict):
     """chroma_collection を作成する関数"""
 
-    chroma_collection = chroma_client.get_or_create_collection(
+    chroma_collection = chroma_client.create_collection(
         name=collection_name,
-        metadata=metadata
+        metadata=metadata,
+        configuration={
+            "hnsw": {
+                "space": "cosine",
+            }
+        }
     )
     logger.debug(f"CREATE: name: {collection_name}\nmetadata:{metadata}")
 
@@ -200,7 +205,7 @@ def create_chroma_collection(chroma_client: Any, collection_name: str, metadata:
 
 def get_chroma_collection(chroma_client: Any, collection_name: str):
     """chroma_collection を取得する関数"""
-    chroma_collection = chroma_client.get_or_create_collection(
+    chroma_collection = chroma_client.get_collection(
         name=collection_name
     )
 
