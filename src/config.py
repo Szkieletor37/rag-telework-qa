@@ -104,7 +104,7 @@ def get_default_run_options() -> dict:
     return {
         "save_dir": str(RESULTS_DIR),
         "log_level": "DEBUG",
-        "question_file": QUESTION_DIR / "test.yaml",
+        "question_file": str(QUESTION_DIR / "test.yaml"),
     }
 
 def build_inference_config(model_name, temperature, generation_prompt_path, top_k, collection_name) -> Any:
@@ -146,7 +146,7 @@ def build_run_options(save_dir: Path, log_level: str, question_file: Path) -> An
         run_options["log_level"] = log_level
 
     if question_file is not None:
-        run_options["question_file"] = question_file
+        run_options["question_file"] = str(question_file)
 
     return run_options
 

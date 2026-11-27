@@ -111,7 +111,7 @@ def cli_eval(argv=None) -> Any:
     indexing_config = chroma_collection.metadata
 
     #queries = load_yaml(args.yaml)
-    evaluation_dataset = load_yaml(run_options["question_file"])
+    evaluation_dataset = load_yaml(Path(run_options["question_file"]))
     logger.debug(evaluation_dataset)
 
     # 埋め込みベクトル作成用の Ollama 起動のための情報を取得
