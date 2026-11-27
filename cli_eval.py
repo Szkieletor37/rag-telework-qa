@@ -97,7 +97,8 @@ def cli_eval(argv=None) -> Any:
 
     run_options = build_run_options(
         save_dir=getattr(args, "save_dir", None),
-        log_level=getattr(args, "log_level", None)
+        log_level=getattr(args, "log_level", None),
+        question_file=getattr(args, "question_file", None)
     )
     logger.debug(f"{run_options=}")
 
@@ -110,7 +111,7 @@ def cli_eval(argv=None) -> Any:
     indexing_config = chroma_collection.metadata
 
     #queries = load_yaml(args.yaml)
-    evaluation_dataset = load_yaml(QUESTION_DIR / "simple.yaml")
+    evaluation_dataset = load_yaml(run_options["question_file"])
     logger.debug(evaluation_dataset)
 
     # 埋め込みベクトル作成用の Ollama 起動のための情報を取得

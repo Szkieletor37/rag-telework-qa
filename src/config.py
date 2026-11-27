@@ -104,6 +104,7 @@ def get_default_run_options() -> dict:
     return {
         "save_dir": str(RESULTS_DIR),
         "log_level": "DEBUG",
+        "question_file": QUESTION_DIR / "test.yaml",
     }
 
 def build_inference_config(model_name, temperature, generation_prompt_path, top_k, collection_name) -> Any:
@@ -130,7 +131,7 @@ def build_inference_config(model_name, temperature, generation_prompt_path, top_
     return config
 
 
-def build_run_options(save_dir: Path, log_level: str) -> Any:
+def build_run_options(save_dir: Path, log_level: str, question_file: Path) -> Any:
     """検索・生成時の実行時オプションについて、デフォルトの値を取得し、引数で指定されたものは上書きする関数
     """
 
@@ -143,6 +144,9 @@ def build_run_options(save_dir: Path, log_level: str) -> Any:
 
     if log_level is not None:
         run_options["log_level"] = log_level
+
+    if question_file is not None:
+        run_options["question_file"] = question_file
 
     return run_options
 
