@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import pandas as pd
 from tqdm import tqdm
 
 from src.config import RESULTS_DIR, RESULTS_TMP_DIR
@@ -25,7 +26,57 @@ def generate_metadata(execution_source: str, description="") -> dict:
         "description": description
     }
 
+def build_scoring_dataframe(
+        evaluation_dataset: Any,
+        results: Any,
+        metadata: Any,
+):
+    rows = []
+    for question_entry, result in zip(evaluation_dataset, results):
+        generated_answer = result.get("generated_answer")
 
+        rows.append(
+            {
+                "experiment_id": metadata.get("experiment_id", ""),
+                "description": metadata.get("description", ""),
+                "question_id": question_entry.get("question_id", ""),
+                "question": question_entry.get("question", ""),
+                "generated_answer": generated_answer,
+                "answer_relevance": "",
+                "first_hit_rank": "",
+                "memo": "",
+            }
+        )
+
+    columns = [
+        "experiment_id", 
+        "description",
+        "question_id",
+        "question",
+        "generated_answer",
+        "answer_relevance",
+        "first_hit_rank",
+        "memo",
+    ]
+    return pd.DataFrame(rows, columns=columns)
+
+
+def save_scoring_csv(
+        evaluation_dataset: Any,
+        results: Any,
+        metadata: Any,
+        output_dir: Path
+):
+    df = build_scoring_dataframe(
+        evaluation_dataset=evaluation_dataset,
+        results=results,
+        metadata=metadata
+    )
+
+    csv_path = output_dir / "scoring.csv"
+
+    df.to_csv(csv_path, index=False, encoding="utf-8-sig")
+    logger.debug(f"採点用CSVを出力しました: {csv_path}")
 
 def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any, inference_config: Any, indexing_config: Any, run_options: dict) -> None:
     """ 評価セット（質問、模範解答等）, 推論結果（検索Top-Kチャンク、回答）, パラメータを、JSONファイルとして保存する"""
@@ -58,6 +109,14 @@ def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any,
                 ensure_ascii=False,
                 indent=2
             )
+
+    save_scoring_csv(
+        evaluation_dataset=evaluation_dataset,
+        results=results,
+        metadata=metadata,
+        output_dir=dir_path
+    )
+
     logger.debug(f"完了: 実験結果を{dir_path}/ 下に出力しました。")
 
     return
