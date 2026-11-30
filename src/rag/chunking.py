@@ -2,6 +2,7 @@
 chunking.py
 チャンキングに関する処理をまとめたモジュール
 """
+import json
 from logging import DEBUG, getLogger
 from pathlib import Path
 from typing import Any
@@ -115,3 +116,33 @@ def split_text(text: str, chunking_config: dict) -> tuple[list[str], list[str]]:
     else:
         raise ValueError(f"Unknown Chunking strategy: {strategy}")
 
+def save_chunks(chunks: Any, metadatas: Any, chunking_config: Any, source_path: Path, output_path: Path):
+    """チャンキング結果と分割設定をファイルへ保存する関数"""
+
+    if len(chunks) != len(metadatas):
+        raise ValueError(
+            f"chunks と matadatasの長さが一致しません: {len(chunks)} != {len(metadatas)}"
+        )
+
+    with output_path.open("w", encoding="utf-8") as f:
+        for idx, (chunk, metadata) in enumerate(zip(chunks, metadatas)):
+            record = {
+                "chunk_id": f"chunk_{idx:04d}",
+                "index": idx,
+                "chunk": chunk,
+                "metadata": metadata,
+            }
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+    metadata_path = output_path.with_name(f"{output_path.stem}_meta.json")
+
+    run_meta = {
+        "source_path": str(source_path) if source_path is not None else None,
+        "chunk_count": len(chunks),
+        "chunking_config": chunking_config
+    }
+    metadata_path.write_text(
+        json.dumps(run_meta, ensure_ascii=False), encoding="utf-8"
+    )
+
+    return output_path
