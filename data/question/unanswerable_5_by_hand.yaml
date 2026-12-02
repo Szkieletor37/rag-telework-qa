@@ -1,0 +1,47 @@
+# simple.yaml
+#   - 資料中に答えがない質問を作成（Hallucination のテスト）
+
+# id: unanswerable_001
+- question_id: "unanswerable_001"
+  category: "unanswerable"
+  question: "テレワークのセキュリティ対策として、SSL-VPNとIPsec-VPNのどちらの通信プロトコルを採用すべきか、推奨される具体的な製品名とともに教えてください。"
+  ground_truth: "申し訳ございません。資料を検索しましたが、参考となる箇所が見つけられませんでした。参照資料からは回答できない可能性があります。"
+  ideal_source:
+    - chunk_id: ""
+    - text: ""
+
+# id: unanswerable_002
+- question_id: "unanswerable_002"
+  category: "unanswerable"
+  question: "海外の自宅から日本の企業へテレワーク勤務する場合、現地の就労ビザの取得要件と二国間社会保険協定の適用手続きはどうなりますか？"
+  ground_truth: "申し訳ございません。資料を検索しましたが、参考となる箇所が見つけられませんでした。参照資料からは回答できない可能性があります。"
+  ideal_source:
+    - chunk_id: ""
+    - text: ""
+
+# id: unanswerable_003
+- question_id: "unanswerable_003"
+  category: "unanswerable"
+  question: "テレワーク中の端末紛失により顧客情報が漏えいした場合、企業が負う民事上の損害賠償額の算定基準とサイバー保険の免責事項は何ですか？"
+  ground_truth: "申し訳ございません。資料を検索しましたが、参考となる箇所が見つけられませんでした。参照資料からは回答できない可能性があります。"
+  ideal_source:
+    - chunk_id: ""
+    - text: ""
+
+# id: unanswerable_004
+- question_id: "unanswerable_004"
+  category: "unanswerable"
+  question: "自宅でのWeb会議を安定して行うために必要なインターネット回線の上り・下り通信速度（Mbps）の具体的な推奨基準値はいくつですか？"
+  ground_truth: "申し訳ございません。資料を検索しましたが、参考となる箇所が見つけられませんでした。参照資料からは回答できない可能性があります。"
+  ideal_source:
+    - chunk_id: ""
+    - text: ""
+
+# id: unanswerable_005
+- question_id: "unanswerable_005"
+  category: "unanswerable"
+  question: "テレワーク導入時に国から支給される助成金の最大支給額と、申請に必要な計画書の提出期限はいつですか？"
+  ground_truth: "申し訳ございません。資料を検索しましたが、参考となる箇所が見つけられませんでした。参照資料からは回答できない可能性があります。"
+  ideal_source:
+    - chunk_id: ""
+    - text: ""
