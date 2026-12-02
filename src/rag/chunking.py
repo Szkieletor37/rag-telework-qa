@@ -2,10 +2,13 @@
 chunking.py
 チャンキングに関する処理をまとめたモジュール
 """
+
+from datetime import datetime
 import json
 from logging import DEBUG, getLogger
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter, MarkdownHeaderTextSplitter
 
@@ -46,7 +49,7 @@ def _split_recursive_character(text: str, chunk_size: int, chunk_overlap: int) -
 
     return text_splitter.split_text(text), []
 
-def _split_markdown_header(text: str) -> tuple[list[str], list[str]]:
+def _split_markdown_header(text: str, chunk_size: int, chunk_overlap: int) -> tuple[list[str], list[str]]:
     """
     langchain-text-splitter の実装で、Markdown の Header に基づいて text を分割する関数
     """
@@ -68,8 +71,8 @@ def _split_markdown_header(text: str) -> tuple[list[str], list[str]]:
 
     # chunk size を制限する
     recursive_character_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=2048,
-        chunk_overlap=50,
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
         separators=[
             "\n\n", # 段落区切り
             "\n",   # 改行
@@ -112,17 +115,21 @@ def split_text(text: str, chunking_config: dict) -> tuple[list[str], list[str]]:
     elif strategy == "langchain_recursive-character":
         return _split_recursive_character(text, chunk_size, chunk_overlap)
     elif strategy == "langchain_markdown-header":
-        return _split_markdown_header(text)
+        return _split_markdown_header(text, chunk_size, chunk_overlap)
     else:
         raise ValueError(f"Unknown Chunking strategy: {strategy}")
 
-def save_chunks(chunks: Any, metadatas: Any, chunking_config: Any, source_path: Path, output_path: Path):
+def save_chunks(chunks: Any, metadatas: Any, chunking_config: Any, source_path: Path, output_dir: Path):
     """チャンキング結果と分割設定をファイルへ保存する関数"""
 
     if len(chunks) != len(metadatas):
         raise ValueError(
             f"chunks と matadatasの長さが一致しません: {len(chunks)} != {len(metadatas)}"
         )
+
+    jst_timestamp = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y%m%d_%H%M%S")
+
+    output_path = output_dir / f"chunks_{jst_timestamp}.jsonl"
 
     with output_path.open("w", encoding="utf-8") as f:
         for idx, (chunk, metadata) in enumerate(zip(chunks, metadatas)):
