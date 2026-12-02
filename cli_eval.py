@@ -39,6 +39,8 @@ def make_parser() -> Any:
     parser.add_argument(
         '--question-file',
         type=Path,
+        nargs='+',
+        required=True,
         help="質問ファイルの指定"
     )
 
@@ -77,10 +79,15 @@ def make_parser() -> Any:
 
     return parser
 
-def load_yaml(yaml_path: Path) -> Any:
+def load_yaml(yaml_path_list: Any) -> Any:
     """yamlファイルを読み込み、構造体に変換する関数"""
-    with yaml_path.open("r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+
+    evaluation_dataset = []
+    for yaml_path in yaml_path_list:
+        with Path(yaml_path).open("r", encoding="utf-8") as f:
+            evaluation_dataset.append(yaml.safe_load(f))
+
+    return evaluation_dataset
 
 def cli_eval(argv=None) -> Any:
     """CLIでYAMLファイルの質問を読み込み、1問ずつRAGに処理させて回答を保存する関数"""
@@ -111,7 +118,7 @@ def cli_eval(argv=None) -> Any:
     indexing_config = chroma_collection.metadata
 
     #queries = load_yaml(args.yaml)
-    evaluation_dataset = load_yaml(Path(run_options["question_file"]))
+    evaluation_dataset = load_yaml(run_options["question_file"])
     logger.debug(evaluation_dataset)
 
     # 埋め込みベクトル作成用の Ollama 起動のための情報を取得
