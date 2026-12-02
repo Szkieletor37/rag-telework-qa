@@ -85,7 +85,7 @@ def load_yaml(yaml_path_list: Any) -> Any:
     evaluation_dataset = []
     for yaml_path in yaml_path_list:
         with Path(yaml_path).open("r", encoding="utf-8") as f:
-            evaluation_dataset.append(yaml.safe_load(f))
+            evaluation_dataset.extend(yaml.safe_load(f))
 
     return evaluation_dataset
 
@@ -105,7 +105,7 @@ def cli_eval(argv=None) -> Any:
     run_options = build_run_options(
         save_dir=getattr(args, "save_dir", None),
         log_level=getattr(args, "log_level", None),
-        question_file=getattr(args, "question_file", None)
+        question_file_list=getattr(args, "question_file", None)
     )
     logger.debug(f"{run_options=}")
 
