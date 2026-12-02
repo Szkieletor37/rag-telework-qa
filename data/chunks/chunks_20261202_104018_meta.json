@@ -1,0 +1,1 @@
+{"source_path": "/home/szkieletor/dev/rag-telework-qa/data/cleaned_md/telework_guide.md", "chunk_count": 84, "chunking_config": {"strategy": "langchain_markdown-header", "params": {"chunk_size": 1000, "chunk_overlap": 50}}}
