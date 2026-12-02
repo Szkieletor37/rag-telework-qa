@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "experiment_id": "exp_20261202_152322",
+    "created_at": "2026-12-02_15:23:22+09:00",
+    "execution_source": "cli",
+    "description": ""
+  },
+  "config": {
+    "indexing_config": {
+      "embedding.model_name": "nomic-embed-text",
+      "chunking.params.chunk_overlap": 50,
+      "chunking.strategy": "langchain_markdown-header",
+      "debug": false,
+      "chunking.params.chunk_size": 200
+    },
+    "inference_config": {
+      "generation": {
+        "model_name": "gemini-3.5-flash-lite",
+        "temperature": 0.1,
+        "prompt": {
+          "template_prompt_path": "prompts/inference/prompt_template.md",
+          "template_prompt_hash": "693a43ce60f8",
+          "template_prompt_content": "# 前提条件\nあなたはチャットボットAIです。以下の「参照ドキュメント」のみを使用して「ユーザーの質問」に回答してください。\n  - **「ルール」を厳守する**こと。\n\n## 参照ドキュメント\n{{ documents_section }}\n\n## ユーザーの質問\n{{ query_text }}\n\n## ルール\n* AI が持つ知識で回答してはいけません。「参照ドキュメント」で与えられる知識から論理的に導ける内容のみを回答してください。\n* 「参照ドキュメント」の内容ではユーザーの回答に答えられない場合は、**「情報が不足しているため答えられません」**と回答してください。\n* 可能性ではなく確定的な情報だけを出力してください。\n\n# 出力フォーマット\n必ず以下の XML タグの構造に従って出力してください。他のテキストや挨拶などを出力に含めないでください。\n\n<thought>\n推論の過程\n</thought>\n<answer>\nユーザーへの最終的な回答\n</answer>"
+        }
+      },
+      "retrieval": {
+        "top_k": 3,
+        "collection_name": "local_md_langchain_markdown-header"
+      }
+    },
+    "run_options": {
+      "save_dir": "data/results/tmp",
+      "log_level": "DEBUG",
+      "question_file": [
+        "data/question/simple/simple_20_chunks_20261202_104018.yaml",
+        "data/question/unanswerable_5_by_hand.yaml"
+      ]
+    }
+  },
+  "results": [
+    {
+      "question_id": "unanswerable_004",
+      "category": "unanswerable",
+      "question": "自宅でのWeb会議を安定して行うために必要なインターネット回線の上り・下り通信速度（Mbps）の具体的な推奨基準値はいくつですか？",
+      "ground_truth": "申し訳ございません。資料を検索しましたが、参考となる箇所が見つけられませんでした。参照資料からは回答できない可能性があります。",
+      "ideal_source": [
+        {
+          "chunk_id": ""
+        },
+        {
+          "text": ""
+        }
+      ],
+      "rendered_prompt": "# 前提条件\nあなたはチャットボットAIです。以下の「参照ドキュメント」のみを使用して「ユーザーの質問」に回答してください。\n  - **「ルール」を厳守する**こと。\n\n## 参照ドキュメント\n- [Doc 1]\n以下の場合については、いずれも①を満たすと認められ、情報通信機器を労働者が所持していることのみをもって、制度が適用されないことはありません。\n- 勤務時間中に、労働者が自分の意思で通信回線自体を切断することができる場合\n- 勤務時間中は通信回線自体の切断はできず、使用者の指示は情報通信機器を用いて行われるが、労働者が情報通信機器から自分の意思で離れることができ、応答のタイミングを労働者が判断することができる場合\n- 会社支給の携帯電話等を所持していても、その応答を行うか否か、又は折り返しのタイミングについて労働者において判断できる場合\n- [Doc 2]\n企業等がテレワークを実施する際の情報セキュリティ上の不安を払拭し、安心してテレワークを導入・活用していただくための手引きとなる指針として策定・公表しています。（2021年5月改定）\n- URL: https://www.soumu.go.jp/main_sosiki/cybersecurity/telework/ テレワークセキュリティガイドライン\n- [Doc 3]\n観光庁では、より長期かつ多くの旅行機会の創出や旅行需要の平準化を目的として、仕事と休暇を組み合わせたワーケーション等の滞在型旅行を「新たな旅のスタイル」と位置付け普及を促進しています。\n- URL: https://www.mlit.go.jp/kankocho/workation-bleisure/img/wb_pamphlet_corporate.pdf ワーケーション ブレジャー  \n---  \n- テレワークの適切な導入及び実施の推進のためのガイドラインの本文をお読みになりたい方はこちらから\nhttps://www.mhlw.go.jp/content/000759469.pdf\n\n## ユーザーの質問\n自宅でのWeb会議を安定して行うために必要なインターネット回線の上り・下り通信速度（Mbps）の具体的な推奨基準値はいくつですか？\n\n## ルール\n* AI が持つ知識で回答してはいけません。「参照ドキュメント」で与えられる知識から論理的に導ける内容のみを回答してください。\n* 「参照ドキュメント」の内容ではユーザーの回答に答えられない場合は、**「情報が不足しているため答えられません」**と回答してください。\n* 可能性ではなく確定的な情報だけを出力してください。\n\n# 出力フォーマット\n必ず以下の XML タグの構造に従って出力してください。他のテキストや挨拶などを出力に含めないでください。\n\n<thought>\n推論の過程\n</thought>\n<answer>\nユーザーへの最終的な回答\n</answer>",
+      "thought_process": "参照ドキュメントを確認すると、Doc 1には情報通信機器の所持と制度の適用に関する条件、Doc 2にはテレワークセキュリティガイドラインのURL、Doc 3には観光庁のワーケーション等に関する情報が記載されている。\nユーザーの質問は「自宅でのWeb会議を安定して行うために必要なインターネット回線の上り・下り通信速度（Mbps）の具体的な推奨基準値」であるが、参照ドキュメントのどこにも通信速度の具体的な数値についての記載はない。\nルールに従い、「情報が不足しているため答えられません」と回答する。",
+      "generated_answer": "情報が不足しているため答えられません",
+      "retrieved_contexts": [
+        {
+          "chunk_id": "telework_guide_30",
+          "rank": 1,
+          "score": 0.5539200305938721,
+          "text": "以下の場合については、いずれも①を満たすと認められ、情報通信機器を労働者が所持していることのみをもって、制度が適用されないことはありません。\n- 勤務時間中に、労働者が自分の意思で通信回線自体を切断することができる場合\n- 勤務時間中は通信回線自体の切断はできず、使用者の指示は情報通信機器を用いて行われるが、労働者が情報通信機器から自分の意思で離れることができ、応答のタイミングを労働者が判断することができる場合\n- 会社支給の携帯電話等を所持していても、その応答を行うか否か、又は折り返しのタイミングについて労働者において判断できる場合"
+        },
+        {
+          "chunk_id": "telework_guide_78",
+          "rank": 2,
+          "score": 0.6755110025405884,
+          "text": "企業等がテレワークを実施する際の情報セキュリティ上の不安を払拭し、安心してテレワークを導入・活用していただくための手引きとなる指針として策定・公表しています。（2021年5月改定）\n- URL: https://www.soumu.go.jp/main_sosiki/cybersecurity/telework/ テレワークセキュリティガイドライン"
+        },
+        {
+          "chunk_id": "telework_guide_79",
+          "rank": 3,
+          "score": 0.6883244514465332,
+          "text": "観光庁では、より長期かつ多くの旅行機会の創出や旅行需要の平準化を目的として、仕事と休暇を組み合わせたワーケーション等の滞在型旅行を「新たな旅のスタイル」と位置付け普及を促進しています。\n- URL: https://www.mlit.go.jp/kankocho/workation-bleisure/img/wb_pamphlet_corporate.pdf ワーケーション ブレジャー  \n---  \n- テレワークの適切な導入及び実施の推進のためのガイドラインの本文をお読みになりたい方はこちらから\nhttps://www.mhlw.go.jp/content/000759469.pdf"
+        }
+      ]
+    }
+  ]
+}

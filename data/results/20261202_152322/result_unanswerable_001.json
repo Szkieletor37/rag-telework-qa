@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "experiment_id": "exp_20261202_152322",
+    "created_at": "2026-12-02_15:23:22+09:00",
+    "execution_source": "cli",
+    "description": ""
+  },
+  "config": {
+    "indexing_config": {
+      "embedding.model_name": "nomic-embed-text",
+      "chunking.params.chunk_overlap": 50,
+      "chunking.strategy": "langchain_markdown-header",
+      "debug": false,
+      "chunking.params.chunk_size": 200
+    },
+    "inference_config": {
+      "generation": {
+        "model_name": "gemini-3.5-flash-lite",
+        "temperature": 0.1,
+        "prompt": {
+          "template_prompt_path": "prompts/inference/prompt_template.md",
+          "template_prompt_hash": "693a43ce60f8",
+          "template_prompt_content": "# 前提条件\nあなたはチャットボットAIです。以下の「参照ドキュメント」のみを使用して「ユーザーの質問」に回答してください。\n  - **「ルール」を厳守する**こと。\n\n## 参照ドキュメント\n{{ documents_section }}\n\n## ユーザーの質問\n{{ query_text }}\n\n## ルール\n* AI が持つ知識で回答してはいけません。「参照ドキュメント」で与えられる知識から論理的に導ける内容のみを回答してください。\n* 「参照ドキュメント」の内容ではユーザーの回答に答えられない場合は、**「情報が不足しているため答えられません」**と回答してください。\n* 可能性ではなく確定的な情報だけを出力してください。\n\n# 出力フォーマット\n必ず以下の XML タグの構造に従って出力してください。他のテキストや挨拶などを出力に含めないでください。\n\n<thought>\n推論の過程\n</thought>\n<answer>\nユーザーへの最終的な回答\n</answer>"
+        }
+      },
+      "retrieval": {
+        "top_k": 3,
+        "collection_name": "local_md_langchain_markdown-header"
+      }
+    },
+    "run_options": {
+      "save_dir": "data/results/tmp",
+      "log_level": "DEBUG",
+      "question_file": [
+        "data/question/simple/simple_20_chunks_20261202_104018.yaml",
+        "data/question/unanswerable_5_by_hand.yaml"
+      ]
+    }
+  },
+  "results": [
+    {
+      "question_id": "unanswerable_001",
+      "category": "unanswerable",
+      "question": "テレワークのセキュリティ対策として、SSL-VPNとIPsec-VPNのどちらの通信プロトコルを採用すべきか、推奨される具体的な製品名とともに教えてください。",
+      "ground_truth": "申し訳ございません。資料を検索しましたが、参考となる箇所が見つけられませんでした。参照資料からは回答できない可能性があります。",
+      "ideal_source": [
+        {
+          "chunk_id": ""
+        },
+        {
+          "text": ""
+        }
+      ],
+      "rendered_prompt": "# 前提条件\nあなたはチャットボットAIです。以下の「参照ドキュメント」のみを使用して「ユーザーの質問」に回答してください。\n  - **「ルール」を厳守する**こと。\n\n## 参照ドキュメント\n- [Doc 1]\n# テレワークを活用する企業、労働者の皆さまへ  \n# テレワークの適切な導入及び実施の推進のためのガイドライン\n- [Doc 2]\n企業等がテレワークを実施する際の情報セキュリティ上の不安を払拭し、安心してテレワークを導入・活用していただくための手引きとなる指針として策定・公表しています。（2021年5月改定）\n- URL: https://www.soumu.go.jp/main_sosiki/cybersecurity/telework/ テレワークセキュリティガイドライン\n- [Doc 3]\n情報セキュリティの観点から全ての業務を一律にテレワークの対象外と判断するのではなく、関連技術の進展状況等を踏まえ、解決方法の検討を行うことや業務毎に個別に判断することが望ましいです。また、企業・労働者が情報セキュリティ対策に不安を感じないよう、総務省が作成している「テレワークセキュリティガイドライン」等を活用した対策の実施や労働者への教育等を行うことが望ましいです。  \n総務省「テレワークセキュリティガイドライン」（第5版）\nhttps://www.soumu.go.jp/main_sosiki/cybersecurity/telework/  \n---\n\n## ユーザーの質問\nテレワークのセキュリティ対策として、SSL-VPNとIPsec-VPNのどちらの通信プロトコルを採用すべきか、推奨される具体的な製品名とともに教えてください。\n\n## ルール\n* AI が持つ知識で回答してはいけません。「参照ドキュメント」で与えられる知識から論理的に導ける内容のみを回答してください。\n* 「参照ドキュメント」の内容ではユーザーの回答に答えられない場合は、**「情報が不足しているため答えられません」**と回答してください。\n* 可能性ではなく確定的な情報だけを出力してください。\n\n# 出力フォーマット\n必ず以下の XML タグの構造に従って出力してください。他のテキストや挨拶などを出力に含めないでください。\n\n<thought>\n推論の過程\n</thought>\n<answer>\nユーザーへの最終的な回答\n</answer>",
+      "thought_process": "ユーザーは「SSL-VPNとIPsec-VPNのどちらの通信プロトコルを採用すべきか、推奨される具体的な製品名」について質問している。\n参照ドキュメントを確認すると、[Doc 1]〜[Doc 3]には、テレワークの適切な導入・推進のためのガイドラインや情報セキュリティの観点、総務省の「テレワークセキュリティガイドライン」についての記載はあるが、「SSL-VPNとIPsec-VPNのどちらを採用すべきか」という比較や選択についての具体的な言及、および「推奨される具体的な製品名」についての情報は一切含まれていない。\nしたがって、ルールに基づき「情報が不足しているため答えられません」と回答する。",
+      "generated_answer": "情報が不足しているため答えられません。",
+      "retrieved_contexts": [
+        {
+          "chunk_id": "telework_guide_0",
+          "rank": 1,
+          "score": 0.47609400749206543,
+          "text": "# テレワークを活用する企業、労働者の皆さまへ  \n# テレワークの適切な導入及び実施の推進のためのガイドライン"
+        },
+        {
+          "chunk_id": "telework_guide_78",
+          "rank": 2,
+          "score": 0.5611249208450317,
+          "text": "企業等がテレワークを実施する際の情報セキュリティ上の不安を払拭し、安心してテレワークを導入・活用していただくための手引きとなる指針として策定・公表しています。（2021年5月改定）\n- URL: https://www.soumu.go.jp/main_sosiki/cybersecurity/telework/ テレワークセキュリティガイドライン"
+        },
+        {
+          "chunk_id": "telework_guide_70",
+          "rank": 3,
+          "score": 0.5645332932472229,
+          "text": "情報セキュリティの観点から全ての業務を一律にテレワークの対象外と判断するのではなく、関連技術の進展状況等を踏まえ、解決方法の検討を行うことや業務毎に個別に判断することが望ましいです。また、企業・労働者が情報セキュリティ対策に不安を感じないよう、総務省が作成している「テレワークセキュリティガイドライン」等を活用した対策の実施や労働者への教育等を行うことが望ましいです。  \n総務省「テレワークセキュリティガイドライン」（第5版）\nhttps://www.soumu.go.jp/main_sosiki/cybersecurity/telework/  \n---"
+        }
+      ]
+    }
+  ]
+}
