@@ -42,8 +42,10 @@ def build_scoring_dataframe(
                 "question_id": question_entry.get("question_id", ""),
                 "question": question_entry.get("question", ""),
                 "generated_answer": generated_answer,
-                "answer_relevance": "",
-                "first_hit_rank": "",
+                "is_correct": "",
+                "is_refusal": "",
+                "Hit@3": "",
+                "Hit@20": "",
                 "memo": "",
             }
         )
@@ -54,8 +56,10 @@ def build_scoring_dataframe(
         "question_id",
         "question",
         "generated_answer",
-        "answer_relevance",
-        "first_hit_rank",
+        "is_correct",
+        "is_refusal",
+        "Hit@3",
+        "Hit@20",
         "memo",
     ]
     return pd.DataFrame(rows, columns=columns)
