@@ -1,6 +1,8 @@
 """
 eval/metrics.py
 評価の際に使用する関数をまとめたモジュール
+
+一部実装において、 https://note.com/i38t7/n/n1dba3a373f07 中のコードを参考にした。
 """
 
 from typing import Any
@@ -28,7 +30,10 @@ def overlap_ratio(retrieved, ground_truth):
     return overlap_length / gt_length
 
 def recall_at_k(retrieved_sources, ground_truth_sources, k, threshold=0.05):
-    """Recall@kを計算"""
+    """
+    Recall@kを計算
+    https://note.com/i38t7/n/n1dba3a373f07 中のコードを参考にした。
+    """
     top_k = retrieved_sources[:k]  # 上位k件だけを評価対象に
     found = 0
 
