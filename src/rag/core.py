@@ -8,6 +8,7 @@ from typing import Any
 import re
 
 from src.config import GEMINI_API_KEY
+from src.eval.metrics import calc_scores
 from src.rag.vector_store import get_embeddings
 
 from google import genai
@@ -133,11 +134,14 @@ def rag_core_pipeline(query_texts: Any, win_host: Any, chroma_collection: Any, i
         # モデルに質問文と検索結果を埋め込んだプロンプトを渡し、推論させる
         thought_process, generated_answer = generate_answer(inference_prompt_rendered, inference_config["generation"]["model_name"], inference_config["generation"]["temperature"])
 
+        scores = calc_scores(retrieved_contexts_per_query)
+
         result = {
             "rendered_prompt": inference_prompt_rendered,
             "thought_process": thought_process,
             "generated_answer": generated_answer,
-            "retrieved_contexts": retrieved_contexts_per_query
+            "retrieved_contexts": retrieved_contexts_per_query,
+            "scores": scores,
         }
         results.append(result)
 

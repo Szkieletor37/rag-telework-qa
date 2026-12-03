@@ -3,6 +3,8 @@ eval/metrics.py
 評価の際に使用する関数をまとめたモジュール
 """
 
+from typing import Any
+
 def overlap_ratio(retrieved, ground_truth):
     """
     検索結果と正解ソースの重複率を計算
@@ -24,3 +26,24 @@ def overlap_ratio(retrieved, ground_truth):
     overlap_length = end - start
     gt_length = ground_truth["end_offset"] - ground_truth["start_offset"]
     return overlap_length / gt_length
+
+def recall_at_k(retrieved_sources, ground_truth_sources, k, threshold=0.05):
+    """Recall@kを計算"""
+    top_k = retrieved_sources[:k]  # 上位k件だけを評価対象に
+    found = 0
+
+    # 正解ソースを1つずつ見て、上位k件の中に閾値以上重なるものがあるか探す
+    for gt in ground_truth_sources:
+        for ret in top_k:
+            if overlap_ratio(ret, gt) >= threshold:
+                found += 1
+                break  # 1つの正解につき1回だけカウント
+
+    return found / len(ground_truth_sources)
+
+def calc_scores(evaluation_dataset: Any, retrieved_contexts: Any, k: int=5):
+
+    recall_at_k = recall_at_k(evaluation_dataset, retrieved_contexts, k)
+    return {
+        "recall_at_k": recall_at_k
+    }
