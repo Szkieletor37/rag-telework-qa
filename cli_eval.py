@@ -125,8 +125,7 @@ def cli_eval(argv=None) -> Any:
     win_host = get_win_host()
     logger.debug(win_host)
 
-    query_texts = [question_entry["question"] for question_entry in evaluation_dataset]
-    results = rag_core_pipeline(query_texts, win_host, chroma_collection, inference_config, indexing_config)
+    results = rag_core_pipeline(evaluation_dataset, win_host, chroma_collection, inference_config, indexing_config)
 
     metadata = generate_metadata(execution_source="cli")
 

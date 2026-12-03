@@ -18,7 +18,7 @@ from jinja2 import Template
 logger = getLogger(__name__)
 logger.setLevel(DEBUG)
 
-def retrieve_chunks(collection: Any, query_embeddings: Any, top_k: int) -> Any:
+def retrieve(collection: Any, query_embeddings: Any, top_k: int) -> Any:
     """複数の query を一括で受け付け、ベクトル検索を行う関数"""
 
     retrieved_chunks = collection.query(
@@ -101,10 +101,13 @@ def generate_answer(inference_prompt: str, inference_model: Any, temperature: An
     return thought_process, generated_answer
 
 
-def rag_core_pipeline(query_texts: Any, win_host: Any, chroma_collection: Any, inference_config: dict, indexing_config: dict)->Any:
+def rag_core_pipeline(evaluation_dataset: Any, win_host: Any, chroma_collection: Any, inference_config: dict, indexing_config: dict)->Any:
     """
     RAGのコアの部分を処理する関数
     """
+
+    query_texts = [question_entry["question"] for question_entry in evaluation_dataset]
+    top_k = inference_config["retrieval"]["top_k"]
 
     # 質問クエリを埋め込みベクトル化
     logger.debug("質問クエリのベクタ化を開始")
@@ -115,8 +118,10 @@ def rag_core_pipeline(query_texts: Any, win_host: Any, chroma_collection: Any, i
 
     # 検索
     logger.debug("chroma_db をベクトル検索して、上位 TOP_K 件のチャンクを取得")
-    retrieved_contexts = retrieve_chunks(chroma_collection, query_embeddeds, top_k=inference_config["retrieval"]["top_k"])
-    logger.debug(f"完了: chroma_db をベクトル検索して、上位 TOP_K: {inference_config["retrieval"]["top_k"]} 件のチャンクを取得")
+    retrieved_contexts = retrieve(chroma_collection, query_embeddeds, top_k)
+    logger.debug(f"完了: chroma_db をベクトル検索して、上位 TOP_K: {top_k} 件のチャンクを取得")
+
+    calc_scores(evaluation_dataset, retrieved_contexts, top_k)
 
     logger.debug(f"retrieved_contexts: {retrieved_contexts}")
 

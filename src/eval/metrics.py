@@ -48,7 +48,15 @@ def recall_at_k(retrieved_sources, ground_truth_sources, k, threshold=0.05):
 
 def calc_scores(evaluation_dataset: Any, retrieved_contexts: Any, k: int=5):
 
-    recall_at_k = recall_at_k(evaluation_dataset, retrieved_contexts, k)
-    return {
-        "recall_at_k": recall_at_k
-    }
+    scores = []
+
+    for question_entry, retrieved_contexts_per_entry in zip(evaluation_dataset, retrieved_contexts):
+
+        recall_at_k = recall_at_k(question_entry, retrieved_contexts_per_entry, k)
+        score = {
+            "recall_at_k": recall_at_k
+        }
+        scores.append(score)
+
+    return scores
+
