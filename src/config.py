@@ -43,7 +43,7 @@ GEMINI_API_KEY_FREE = os.getenv('GEMINI_API_KEY_FREE')
 CLEANING_MODEL = "gemini-3.6-flash"
 
 # インデックス構築時のパラメータ
-CHUNK_SIZE = 200
+CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 50
 
 # 推論時のパラメータ
