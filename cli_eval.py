@@ -52,11 +52,6 @@ def make_parser() -> Any:
     )
     parser.add_argument(
         '--collection-name',
-        choices=[
-            "local_md_custom_fixed-length",
-            "local_md_langchain_markdown-header",
-            "local_md_langchain_recursive-character",
-        ],
         help='検索対象の chroma collection の名前'
     )
 
