@@ -1,0 +1,1 @@
+{"source_path": "/home/slv57-nd/dev/rag-telework-qa/data/cleaned_md/telework_guide_v1.md", "chunk_count": 94, "chunking_config": {"strategy": "custom_markdown-header", "params": {"chunk_size": 1000, "chunk_overlap": 50}}}
