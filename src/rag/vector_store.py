@@ -127,8 +127,8 @@ def build_index(win_host: Any, md_path: Any, indexing_config: dict):
         raise KeyError(f"indexing_config[\"embedding\"][\"model_name\"]が存在しません: {indexing_config["embedding"]["model_name"]}")
 
     chunk_strategy = indexing_config["chunking"]["strategy"]
-    chunk_size = indexing_config["chunking"]["chunk_size"]
-    chunk_overlap = indexing_config["chunking"]["chunk_overlap"]
+    chunk_size = indexing_config["chunking"]["params"]["chunk_size"]
+    chunk_overlap = indexing_config["chunking"]["params"]["chunk_overlap"]
     collection_name = f"local_md_{chunk_strategy}_{chunk_size}_{chunk_overlap}_{embed_model}"
 
     logger.debug(f"{chroma_client.list_collections()=}")
