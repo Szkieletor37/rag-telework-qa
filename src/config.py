@@ -43,8 +43,6 @@ GEMINI_API_KEY_FREE = os.getenv('GEMINI_API_KEY_FREE')
 CLEANING_MODEL = "gemini-3.6-flash"
 
 # インデックス構築時のパラメータ
-# 固定長チャンキングの際のパラメータ
-# strategy = ["custom_fixed-length", "langchain_recursive-character"] の際に使用
 CHUNK_SIZE = 200
 CHUNK_OVERLAP = 50
 
