@@ -23,7 +23,7 @@ def main():
     md = md_path.read_text(encoding="UTF-8")
 
     chunking_config = {
-        "strategy": "langchain_markdown-header",
+        "strategy": "custom_markdown-header",
         "params": {
             "chunk_size": 1000,
             "chunk_overlap": 50,
@@ -31,7 +31,7 @@ def main():
     }
     chunks, metadatas = split_text(md, chunking_config)
 
-    output_dir = DATA_DIR / "chunks"
+    output_dir = DATA_DIR / "chunks" / "tmp"
 
     output_path = save_chunks(chunks, metadatas, chunking_config, md_path, output_dir)
     logger.debug(f"chunking を保存しました: {output_path}")
