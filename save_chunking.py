@@ -18,7 +18,7 @@ logger.setLevel(DEBUG)
 def main():
 
     # 時間がないのであちこちハードコードする
-    md_path = CLEANED_MD_DIR / "telework_guide.md"
+    md_path = CLEANED_MD_DIR / "telework_guide_v1.md"
 
     md = md_path.read_text(encoding="UTF-8")
 
