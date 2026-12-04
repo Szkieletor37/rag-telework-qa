@@ -17,8 +17,8 @@ def overlap_ratio(retrieved, ground_truth):
         return 0.0
 
     # 2つの区間の重なりを求める定石: 開始は大きい方、終了は小さい方
-    start = max(retrieved["start_offset"], ground_truth["start_offset"])
-    end = min(retrieved["end_offset"], ground_truth["end_offset"])
+    start = max(retrieved["start_char"], ground_truth["start_char"])
+    end = min(retrieved["end_char"], ground_truth["end_char"])
 
     # start >= end なら実際には重なっていない
     if start >= end:
@@ -26,7 +26,7 @@ def overlap_ratio(retrieved, ground_truth):
 
     # 「正解の何%がチャンクに含まれているか」を返す
     overlap_length = end - start
-    gt_length = ground_truth["end_offset"] - ground_truth["start_offset"]
+    gt_length = ground_truth["end_char"] - ground_truth["start_char"]
     return overlap_length / gt_length
 
 def recall_at_k(retrieved_sources, ground_truth_sources, k, threshold=0.05):
