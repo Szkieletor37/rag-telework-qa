@@ -40,6 +40,8 @@ def retrieve(collection: Any, query_embeddings: Any, top_k: int) -> Any:
                 "chunk_id": retrieved_chunks["ids"][i][j],
                 "rank": j+1,
                 "score": retrieved_chunks["distances"][i][j], 
+                "start_char": retrieved_chunks["metadatas"][i][j]["start_char"],
+                "end_char": retrieved_chunks["metadatas"][i][j]["end_char"],
                 "text": retrieved_chunks["documents"][i][j]
             })
 
