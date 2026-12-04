@@ -29,7 +29,7 @@ def overlap_ratio(retrieved, ground_truth):
     gt_length = ground_truth["end_char"] - ground_truth["start_char"]
     return overlap_length / gt_length
 
-def recall_at_k(retrieved_sources, ground_truth_sources, k, threshold=0.05):
+def calc_recall_at_k(retrieved_sources, ground_truth_sources, k, threshold=0.05):
     """
     Recall@kを計算
     https://note.com/i38t7/n/n1dba3a373f07 中のコードを参考にした。
@@ -52,7 +52,7 @@ def calc_scores(evaluation_dataset: Any, retrieved_contexts: Any, k: int=5):
 
     for question_entry, retrieved_contexts_per_entry in zip(evaluation_dataset, retrieved_contexts):
 
-        recall_at_k = recall_at_k(question_entry, retrieved_contexts_per_entry, k)
+        recall_at_k = calc_recall_at_k(question_entry, retrieved_contexts_per_entry, k)
         score = {
             "recall_at_k": recall_at_k
         }
