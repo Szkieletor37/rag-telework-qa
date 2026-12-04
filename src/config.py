@@ -27,7 +27,7 @@ PREPROCESS_PROMPT_DIR = PROMPTS_DIR / "preprocess"
 # ターゲット資料のファイル名
 # 一部はソースコードのどこかでハードコードされているはず。要修正
 # もし、ファイルをアップロード可能にする場合は動的に命名するように変更する
-TARGET_DOCUMENT_NAME = "telework_guide"
+TARGET_DOCUMENT_NAME = "telework_guide_v1"
 
 # DBのパスの定義
 DB_DIR = PROJECT_ROOT / "chroma_db"
