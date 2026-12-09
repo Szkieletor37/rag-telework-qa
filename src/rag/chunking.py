@@ -29,54 +29,56 @@ LEVEL_TO_HEADER_KEY = {
     5: "Header 5",
 }
 
+class ExcerptNotFoundError(ValueError):
+    """抜粋文字列が対象 Markdown 上で特定できない場合に送出する例外"""
+
+
+class AmbiguousExcerptError(ValueError):
+    """抜粋文字列が対象 Markdown 上で複数箇所に一致し一意に特定できない場合に送出する例外"""
+
+
+class ExcerptMismatchError(ValueError):
+    """特定した [start_char, end_char) のスライスと期待抜粋が食い違う場合に送出する例外"""
+
+
+def _normalize_newlines(text: str) -> str:
+    """改行コードを '\\n' に正規化する"""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 def _find_heading_positions(text: str) -> list[dict[str, Any]]:
     """
-    元テキスト `text` から見出し行の位置（文字オフセット）をすべて検出し、
+    元テキスト text から見出し行の位置（文字オフセット）をすべて検出し、
     見出し階層（パンくず）を付与したリストを返す。
     """
-    logger.info("見出し位置の検出を開始します（テキスト長: %d 文字）", len(text))
-
     headings: list[dict[str, Any]] = []
-    # 現在の見出し階層を保持する辞書（例: {2: "第1章...", 3: "1.1 ..."}）
     current_hierarchy: dict[int, str] = {}
 
     for match in HEADING_PATTERN.finditer(text):
-        level = len(match.group(1))  # '#' の個数（1〜5）
-        title = match.group(2).strip()  # 見出し文字列
-        line_start = match.start()  # 見出し行の先頭インデックス（text 上）
-        line_end = match.end()  # 見出し行の末尾インデックス（改行を除く）
+        level = len(match.group(1))
+        title = match.group(2).strip()
+        line_start = match.start()
+        line_end = match.end()
 
-        # 自分と同じか深い階層の見出し情報はリセットし、現在階層を更新する
         for deeper_level in [lvl for lvl in current_hierarchy if lvl >= level]:
             del current_hierarchy[deeper_level]
         current_hierarchy[level] = title
 
-        # 現時点での見出し階層を metadata 形式（"Header 2": "..." など）に整形する
         hierarchy_snapshot = {
             LEVEL_TO_HEADER_KEY[lvl]: name
             for lvl, name in sorted(current_hierarchy.items())
-            if lvl >= 2  # Header 2 以降を対象にする場合（必要に応じて 1 も含める）
+            if lvl >= 2
         }
 
-        heading_info = {
-            "level": level,
-            "title": title,
-            "line_start": line_start,
-            "line_end": line_end,
-            "hierarchy": hierarchy_snapshot,
-        }
-        headings.append(heading_info)
-
-        logger.debug(
-            "見出し検出: level=%d, start=%d, end=%d, title=%r",
-            level,
-            line_start,
-            line_end,
-            title,
+        headings.append(
+            {
+                "level": level,
+                "title": title,
+                "line_start": line_start,
+                "line_end": line_end,
+                "hierarchy": hierarchy_snapshot,
+            }
         )
 
-    logger.info("見出し位置の検出が完了しました（検出数: %d 件）", len(headings))
     return headings
 
 
@@ -88,56 +90,34 @@ def _split_span_with_overlap(
     chunk_overlap: int,
 ) -> list[tuple[int, int]]:
     """
-    指定された `[span_start, span_end)` の範囲内を、元 `text` 上のインデックスを
-    保ったまま `chunk_size` 以下・`chunk_overlap` で分割し、(start, end) のタプル一覧を返す。
+    指定された [span_start, span_end) の範囲内を、元 text 上のインデックスを
+    保ったまま chunk_size 以下・chunk_overlap で分割し、(start, end) のタプル一覧を返す。
     """
-    # 正常系ガード: overlap が chunk_size 以上になると無限ループや逆転の原因になるため防ぐ
-    if chunk_overlap >= chunk_size:
+    if chunk_overlap < 0 or chunk_overlap >= chunk_size:
         raise ValueError(
             f"chunk_overlap ({chunk_overlap}) は chunk_size ({chunk_size}) より小さくしてください。"
         )
 
-    # セクション全体が chunk_size 以下なら分割せずにそのまま返す
     if span_end - span_start <= chunk_size:
-        logger.debug(
-            "セクション長(%d) <= chunk_size(%d) のため分割スキップ: [%d, %d)",
-            span_end - span_start,
-            chunk_size,
-            span_start,
-            span_end,
-        )
         return [(span_start, span_end)]
 
     sub_spans: list[tuple[int, int]] = []
     current_start = span_start
-    step = chunk_size - chunk_overlap
 
     while current_start < span_end:
-        # セクション終端（span_end）を超えないように切る
         current_end = min(current_start + chunk_size, span_end)
 
-        # 可能ならチャンク末尾付近（後半の20%以内）の改行「\n」で区切り、文の途中切断を減らす
         search_floor = current_start + int((current_end - current_start) * 0.8)
         newline_pos = text.rfind("\n", search_floor, current_end)
         if newline_pos != -1 and newline_pos > current_start:
-            # 改行文字自体を含めるため +1
             current_end = newline_pos + 1
 
         sub_spans.append((current_start, current_end))
-        logger.debug(
-            "サブスパン切り出し: [%d, %d)（長さ: %d）",
-            current_start,
-            current_end,
-            current_end - current_start,
-        )
 
-        # すでにセクション末尾に到達していれば終了
         if current_end >= span_end:
             break
 
-        # 次の開始位置を進める（overlap 分だけ戻る）
         next_start = current_end - chunk_overlap
-        # 万が一進まないケースを防ぐガード
         if next_start <= current_start:
             next_start = current_end
         current_start = next_start
@@ -151,65 +131,34 @@ def split_markdown_by_heading_spans(
     chunk_overlap: int = 50,
 ) -> tuple[list[str], list[dict[str, Any]]]:
     """
-    見出し位置を検出して元 `text` 上の `[start, end)` スパンを切り出し、
-    `chunks` と `metadatas`（`start_char`, `end_char` 付き）を返す。
+    見出し位置を検出して元 text 上の [start, end) スパンを切り出し、
+    chunks と metadatas（start_char, end_char 付き）を返す。
     """
-    logger.info(
-        "見出しスパン分割処理を開始します（chunk_size=%d, chunk_overlap=%d）",
-        chunk_size,
-        chunk_overlap,
-    )
-
-    if not text:
-        logger.info("入力テキストが空のため、空のリストを返します。")
+    normalized_text = _normalize_newlines(text)
+    if not normalized_text:
         return [], []
 
-    headings = _find_heading_positions(text)
-
-    # セクション境界 `[section_start, section_end)` のリストを組み立てる
+    headings = _find_heading_positions(normalized_text)
     sections: list[tuple[int, int, dict[str, Any]]] = []
 
     if not headings:
-        # 見出しが1つもない場合は文書全体を1セクションとして扱う
-        logger.debug("見出しが見つからなかったため、文書全体を1セクションとします。")
-        sections.append((0, len(text), {}))
+        sections.append((0, len(normalized_text), {}))
     else:
-        # 最初の見出しより前に前文（タイトルや導入文）がある場合、その範囲も保持する
         first_heading_start = headings[0]["line_start"]
         if first_heading_start > 0:
             sections.append((0, first_heading_start, {"section_type": "preamble"}))
-            logger.debug("見出し前セクションを追加: [0, %d)", first_heading_start)
 
-        # 各見出しの開始位置から「次の見出しの直前（またはテキスト末尾）」までを1セクションとする
         for idx, heading in enumerate(headings):
             sec_start = heading["line_start"]
-            if idx + 1 < len(headings):
-                sec_end = headings[idx + 1]["line_start"]
-            else:
-                sec_end = len(text)
-
+            sec_end = headings[idx + 1]["line_start"] if idx + 1 < len(headings) else len(normalized_text)
             sections.append((sec_start, sec_end, heading["hierarchy"]))
-            logger.debug(
-                "セクション確定 [%d/%d]: [%d, %d), title=%r",
-                idx + 1,
-                len(headings),
-                sec_start,
-                sec_end,
-                heading["title"],
-            )
 
     chunks: list[str] = []
     metadatas: list[dict[str, Any]] = []
 
-    for sec_idx, (sec_start, sec_end, hierarchy) in enumerate(sections):
-        logger.debug(
-            "セクション %d を処理中: [%d, %d)",
-            sec_idx,
-            sec_start,
-            sec_end,
-        )
+    for sec_start, sec_end, hierarchy in sections:
         span_pairs = _split_span_with_overlap(
-            text=text,
+            text=normalized_text,
             span_start=sec_start,
             span_end=sec_end,
             chunk_size=chunk_size,
@@ -217,16 +166,11 @@ def split_markdown_by_heading_spans(
         )
 
         for start, end in span_pairs:
-            # 元テキストからそのままスライスすることで、オフセットのズレを防ぐ
-            chunk_text = text[start:end]
-
-            # 空白・改行のみのチャンクは除外したい場合はここで判定する
+            chunk_text = normalized_text[start:end]
             if not chunk_text.strip():
-                logger.debug("空白のみのチャンクをスキップ: [%d, %d)", start, end)
                 continue
 
-            # 整合性チェック: 切り出した文字列が元テキストの該当範囲と完全一致するか確認
-            assert text[start:end] == chunk_text, f"オフセット不整合: [{start}, {end})"
+            assert normalized_text[start:end] == chunk_text, f"オフセット不整合: [{start}, {end})"
 
             metadata: dict[str, Any] = {
                 **hierarchy,
@@ -236,11 +180,71 @@ def split_markdown_by_heading_spans(
             chunks.append(chunk_text)
             metadatas.append(metadata)
 
-    logger.info(
-        "見出しスパン分割処理が完了しました（生成チャンク数: %d）",
-        len(chunks),
-    )
     return chunks, metadatas
+
+
+def find_excerpt_span(md: str, excerpt: str) -> tuple[int, int]:
+    """
+    改行を '\\n' に正規化した Markdown 文字列 `md` 上で、抜粋 `excerpt` が該当する
+    (start_char, end_char) 半開区間を検索して返す。
+
+    探索手順:
+      1. 完全一致（出現回数1件）を検索する。複数ヒットした場合は AmbiguousExcerptError。
+      2. 完全一致しない場合、空白・改行の連続（\\s+）を正規化したパターンで元文字列上の
+         [start_char, end_char) にマッピングする。
+      3. 見つからない場合は ExcerptNotFoundError、スライス不整合時は ExcerptMismatchError。
+    """
+    norm_md = _normalize_newlines(md)
+    norm_excerpt = _normalize_newlines(excerpt).strip()
+
+    if not norm_excerpt:
+        raise ExcerptNotFoundError("抜粋文字列（excerpt）が空です。")
+
+    # 1. 完全一致（出現回数1件）
+    exact_starts = [m.start() for m in re.finditer(re.escape(norm_excerpt), norm_md)]
+    if len(exact_starts) == 1:
+        start_char = exact_starts[0]
+        end_char = start_char + len(norm_excerpt)
+        if norm_md[start_char:end_char] != norm_excerpt:
+            raise ExcerptMismatchError(
+                f"完全一致スライスが一致しません: [{start_char}, {end_char})"
+            )
+        return start_char, end_char
+
+    if len(exact_starts) > 1:
+        raise AmbiguousExcerptError(
+            f"完全一致が {len(exact_starts)} 箇所にヒットしました: offsets={exact_starts}"
+        )
+
+    # 2. 空白・改行（\s+）を正規化したマッチングで norm_md 上の [start_char, end_char) を特定
+    tokens = [re.escape(tok) for tok in re.split(r"\s+", norm_excerpt) if tok]
+    if not tokens:
+        raise ExcerptNotFoundError("抜粋文字列に有効なトークンが含まれていません。")
+
+    flex_pattern = re.compile(r"\s+".join(tokens))
+    flex_matches = list(flex_pattern.finditer(norm_md))
+
+    if len(flex_matches) == 1:
+        start_char = flex_matches[0].start()
+        end_char = flex_matches[0].end()
+        matched_slice = norm_md[start_char:end_char]
+
+        # 正規化後の文字列同士が一致することを確認
+        if re.sub(r"\s+", " ", matched_slice).strip() != re.sub(r"\s+", " ", norm_excerpt):
+            raise ExcerptMismatchError(
+                f"正規化一致後のテキストが食い違います: expected={norm_excerpt!r}, actual={matched_slice!r}"
+            )
+        return start_char, end_char
+
+    if len(flex_matches) > 1:
+        spans = [(m.start(), m.end()) for m in flex_matches]
+        raise AmbiguousExcerptError(
+            f"空白・改行正規化一致が {len(flex_matches)} 箇所にヒットしました: spans={spans}"
+        )
+
+    raise ExcerptNotFoundError(
+        f"Markdown 上に該当する抜粋が見つかりませんでした: excerpt={norm_excerpt!r}"
+    )
 
 def _split_fixed_length_custom(text: str, chunk_size: int, chunk_overlap: int) -> tuple[list[str], list[str]]:
     """
