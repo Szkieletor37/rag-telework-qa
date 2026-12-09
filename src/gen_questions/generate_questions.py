@@ -35,13 +35,13 @@ QUESTION_SYSTEM_INSTRUCTION = """あなたはRAGシステム評価用データ�
 4. 提示された few-shot 例の質問のトーン・粒度を踏襲すること。"""
 
 GROUND_TRUTH_SYSTEM_INSTRUCTION = """あなたはRAGシステム評価用データセットを作成するAIエンジニアです。
-与えられた「質問（question）」と「根拠チャンク（ideal_chunk）」のみをもとに、質問に対する正確な模範解答（ground_truth）を作成してください。
+与えられた「質問（question）」と「根拠チャンク（ideal_chunk）」のみをもとに、質問に対する正確な模範解答（ground_truth）と、根拠となる連続した原文抜粋（source_excerpt）を作成してください。
 
 遵守ルール:
-1. 入力された各項目に対して、ground_truth を1件ずつ生成すること。chunk_id と index は入力と完全に一致させること。
+1. 入力された各項目に対して、ground_truth と source_excerpt を1件ずつ生成すること。chunk_id と index は入力と完全に一致させること。
 2. ground_truth は提供されたチャンク本文（chunk）に明記された事実のみを根拠とし、外部知識・推測・独自解釈を混ぜないこと。
-3. 質問の問いかけに対して直接的かつ過不足なく答える文章とし、few-shot 例の回答スタイルに合わせること。"""
-
+3. source_excerpt はチャンク本文（chunk）から一字一句変えずに抜き出した「単一で連続した文字列」とすること。要約や言い換えをしないこと。
+4. 質問の問いかけに対して直接的かつ過不足なく答える文章とし、few-shot 例の回答スタイルに合わせること。"""
 
 class GeneratedQuestionItem(BaseModel):
     """1回目のAPI呼び出し（質問生成）の1件分スキーマ"""
@@ -71,6 +71,7 @@ class GeneratedGroundTruthItem(BaseModel):
     chunk_id: str = Field(description="根拠チャンクの chunk_id")
     index: int = Field(description="根拠チャンクの index")
     ground_truth: str = Field(description="チャンクの記述に基づく模範解答")
+    source_excerpt: str = Field(description="根拠チャンク本文から連続して抜き出した原文")
 
     @field_validator("ground_truth")
     @classmethod
@@ -94,6 +95,7 @@ class SimpleQAEntry(BaseModel):
     index: int
     question: str
     ground_truth: str
+    source_excerpt: str
 
 
 class DatasetValidationError(Exception):
@@ -253,12 +255,21 @@ def validate_ground_truth_batch(
                 f"chunk_id={item.chunk_id} の ground_truth が元チャンクに対して過度に冗長です。"
             )
 
+        # source_excerpt が source_chunk 中に含まれているかの validate
+        norm_chunk = source_chunk["chunk"].replace("\r\n", "\n")
+        norm_excerpt = item.source_excerpt.replace("\r\n", "\n").strip()
+        if norm_excerpt not in norm_chunk:
+            raise DatasetValidationError(
+                f"chunk_id={item.chunk_id} の source_excerpt が対象チャンク内に見つかりません: '{norm_excerpt}'"
+            )
+
         entries.append(
             SimpleQAEntry(
                 chunk_id=item.chunk_id,
                 index=item.index,
                 question=q_item.question,
                 ground_truth=gt_text,
+                source_excerpt=norm_excerpt,
             )
         )
         logger.debug(
@@ -376,6 +387,7 @@ def format_as_simple_yaml(
             "category": "simple",
             "question": entry.question,
             "ground_truth": entry.ground_truth,
+            "source_excerpt": entry.source_excerpt,
             "ideal_chunk": {
                 "chunk_id": entry.chunk_id,
                 "index": entry.index,
@@ -483,10 +495,10 @@ def run_step2_two_stage(
 
 
 if __name__ == "__main__":
-    chunks_jsonl_path = DATA_DIR / "chunks" / "chunks_20261202_104018.jsonl"
-    selected_chunks_path = DATA_DIR / "selected_chunks" / f"selected_{chunks_jsonl_path.stem}_30.json"
-    few_shot_yaml_path = DATA_DIR / "question" / "simple.yaml"
-    output_yaml_path = DATA_DIR / "question" / f"simple_{chunks_jsonl_path.stem}.yaml"
+    chunks_jsonl_path = DATA_DIR / "chunks" / "chunks_20261204_150726.jsonl"
+    selected_chunks_path = DATA_DIR / "selected_chunks" / f"selected_{chunks_jsonl_path.stem}_30_test.json"
+    few_shot_yaml_path = DATA_DIR / "question" / "simple" / "simple_5_by_hand.yaml"
+    output_yaml_path = DATA_DIR / "question" / f"simple_30_{chunks_jsonl_path.stem}_test.yaml"
 
 
     run_step2_two_stage(
