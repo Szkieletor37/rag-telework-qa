@@ -34,6 +34,7 @@ def build_scoring_dataframe(
     rows = []
     for question_entry, result in zip(evaluation_dataset, results):
         generated_answer = result.get("generated_answer")
+        scores = result.get("scores")
 
         rows.append(
             {
@@ -44,8 +45,9 @@ def build_scoring_dataframe(
                 "generated_answer": generated_answer,
                 "is_correct": "",
                 "is_refusal": "",
-                "Hit@3": "",
-                "Hit@20": "",
+                "Hit@1": scores.get("recall_at_1"),
+                "Hit@5": scores.get("recall_at_5"),
+                "Hit@10": scores.get("recall_at_10"),
                 "memo": "",
             }
         )
@@ -58,8 +60,9 @@ def build_scoring_dataframe(
         "generated_answer",
         "is_correct",
         "is_refusal",
-        "Hit@3",
-        "Hit@20",
+        "Hit@1",
+        "Hit@5",
+        "Hit@10",
         "memo",
     ]
     return pd.DataFrame(rows, columns=columns)
