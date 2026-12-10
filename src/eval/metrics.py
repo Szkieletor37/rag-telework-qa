@@ -46,28 +46,38 @@ def calc_recall_at_k(ground_truth_source, retrieved_sources, k, threshold=0.10):
     if len(retrieved_sources) > k:
         top_k = top_k[:k]  # 上位k件だけを評価対象に
     found = 0
+    hit = False
+    hit_ranks = []
 
     # 正解ソースを1つずつ見て、上位k件の中に閾値以上重なるものがあるか探す
     source_excerpt = ground_truth_source["source_excerpt"]
     for ret in top_k:
         if overlap_ratio(source_excerpt, ret) >= threshold:
             found += 1
-            break  # 1つの正解につき1回だけカウント
+            hit = True
+            hit_ranks.append(ret["rank"])
 
-    return found / len(ground_truth_source)
+
+    return hit, hit_ranks, found / len(ground_truth_source)
 
 def calc_scores(question_entry: Any, retrieved_contexts_per_query: Any):
 
     logger.debug(f"{question_entry=}")
     logger.debug(f"{retrieved_contexts_per_query=}")
 
-    recall_at_1 = calc_recall_at_k(question_entry, retrieved_contexts_per_query, 1)
-    recall_at_5 = calc_recall_at_k(question_entry, retrieved_contexts_per_query, 5)
-    recall_at_10 = calc_recall_at_k(question_entry, retrieved_contexts_per_query, 10)
+    hit_at_1, hit_ranks_at_1, recall_at_1 = calc_recall_at_k(question_entry, retrieved_contexts_per_query, 1)
+    hit_at_5, hit_ranks_at_5, recall_at_5 = calc_recall_at_k(question_entry, retrieved_contexts_per_query, 5)
+    hit_at_10, hit_ranks_at_10, recall_at_10 = calc_recall_at_k(question_entry, retrieved_contexts_per_query, 10)
     scores = {
         "recall_at_1": recall_at_1,
         "recall_at_5": recall_at_5,
         "recall_at_10": recall_at_10,
+        "hit_at_1": hit_at_1,
+        "hit_at_5": hit_at_5,
+        "hit_at_10": hit_at_10,
+        "hit_ranks_at_1": hit_ranks_at_1,
+        "hit_ranks_at_5": hit_ranks_at_5,
+        "hit_ranks_at_10": hit_ranks_at_10,
     }
 
     return scores

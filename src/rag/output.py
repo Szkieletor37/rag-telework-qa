@@ -45,9 +45,10 @@ def build_scoring_dataframe(
                 "generated_answer": generated_answer,
                 "is_correct": "",
                 "is_refusal": "",
-                "Hit@1": scores.get("recall_at_1"),
-                "Hit@5": scores.get("recall_at_5"),
-                "Hit@10": scores.get("recall_at_10"),
+                "Hit@1": scores.get("hit_at_1"),
+                "Hit@5": scores.get("hit_at_5"),
+                "Hit@10": scores.get("hit_at_10"),
+                "hit ranks@10": str(scores.get("hit_ranks_at_10")),
                 "memo": "",
             }
         )
@@ -63,6 +64,7 @@ def build_scoring_dataframe(
         "Hit@1",
         "Hit@5",
         "Hit@10",
+        "hit ranks@10",
         "memo",
     ]
     return pd.DataFrame(rows, columns=columns)
