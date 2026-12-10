@@ -52,9 +52,14 @@ def calc_scores(evaluation_dataset: Any, retrieved_contexts: Any, k: int=5):
 
     for question_entry, retrieved_contexts_per_entry in zip(evaluation_dataset, retrieved_contexts):
 
-        recall_at_k = calc_recall_at_k(question_entry, retrieved_contexts_per_entry, k)
+
+        recall_at_1 = calc_recall_at_k(question_entry, retrieved_contexts_per_entry, 1)
+        recall_at_5 = calc_recall_at_k(question_entry, retrieved_contexts_per_entry, 5)
+        recall_at_10 = calc_recall_at_k(question_entry, retrieved_contexts_per_entry, 10)
         score = {
-            "recall_at_k": recall_at_k
+            "recall_at_1": recall_at_1,
+            "recall_at_5": recall_at_5,
+            "recall_at_10": recall_at_10,
         }
         scores.append(score)
 
