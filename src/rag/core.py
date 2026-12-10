@@ -123,13 +123,12 @@ def rag_core_pipeline(evaluation_dataset: Any, win_host: Any, chroma_collection:
     retrieved_contexts = retrieve(chroma_collection, query_embeddeds, top_k)
     logger.debug(f"完了: chroma_db をベクトル検索して、上位 TOP_K: {top_k} 件のチャンクを取得")
 
-    calc_scores(evaluation_dataset, retrieved_contexts, top_k)
-
     logger.debug(f"retrieved_contexts: {retrieved_contexts}")
 
     results = []
 
-    for query_text, retrieved_contexts_per_query in zip(query_texts, retrieved_contexts):
+    for question_entry, retrieved_contexts_per_query in zip(evaluation_dataset, retrieved_contexts):
+        query_text = question_entry["question"]
 
         # 推論させるためのプロンプトを組み立てる
         inference_prompt_template = inference_config["generation"]["prompt"]["template_prompt_content"]
@@ -141,7 +140,7 @@ def rag_core_pipeline(evaluation_dataset: Any, win_host: Any, chroma_collection:
         # モデルに質問文と検索結果を埋め込んだプロンプトを渡し、推論させる
         thought_process, generated_answer = generate_answer(inference_prompt_rendered, inference_config["generation"]["model_name"], inference_config["generation"]["temperature"])
 
-        scores = calc_scores(retrieved_contexts_per_query)
+        scores = calc_scores(question_entry, retrieved_contexts_per_query)
 
         result = {
             "rendered_prompt": inference_prompt_rendered,
