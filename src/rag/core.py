@@ -143,9 +143,9 @@ def rag_core_pipeline(evaluation_dataset: Any, win_host: Any, chroma_collection:
         scores = calc_scores(question_entry, retrieved_contexts_per_query)
 
         result = {
+            "generated_answer": generated_answer,
             "rendered_prompt": inference_prompt_rendered,
             "thought_process": thought_process,
-            "generated_answer": generated_answer,
             "retrieved_contexts": retrieved_contexts_per_query,
             "scores": scores,
         }
