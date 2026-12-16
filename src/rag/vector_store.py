@@ -48,7 +48,7 @@ def get_embeddings(texts: list[str], win_host: Any, embedding_model: Any) -> lis
         model = SentenceTransformer("cl-nagoya/ruri-v3-30m", device=device)
 
         # 埋め込みベクトルを生成
-        embeddings = model.encode(texts, convert_to_tensor=True)
+        embeddings = model.encode(texts, convert_to_numpy=True)
     else:
         raise ValueError(f"埋め込みモデルに対応していません: {embedding_model}")
 
