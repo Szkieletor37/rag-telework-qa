@@ -9,7 +9,10 @@ from typing import Any
 import chromadb
 from flatten_dict import flatten
 import requests
+import torch
+import torch.nn.functional as F
 from tqdm import tqdm
+from sentence_transformers import SentenceTransformer
 
 from src.config import DB_DIR, EMBEDDING_MODEL, CHUNK_SIZE, CHUNK_OVERLAP
 from src.utils import _check_l2_normalized
@@ -38,7 +41,14 @@ def get_embeddings(texts: list[str], win_host: Any, embedding_model: Any) -> lis
             embeddings.append(embedding)
 
     elif embedding_model == "ruri-v3-30m":
-        pass
+
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+
+        # HuggingFace からモデルをロード
+        model = SentenceTransformer("cl-nagoya/ruri-v3-30m", device=device)
+
+        # 埋め込みベクトルを生成
+        embeddings = model.encode(texts, convert_to_tensor=True)
     else:
         raise ValueError(f"埋め込みモデルに対応していません: {embedding_model}")
 
