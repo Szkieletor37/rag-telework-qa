@@ -44,7 +44,7 @@ CLEANING_MODEL = "gemini-3.6-flash"
 
 # インデックス構築時のパラメータ
 CHUNK_SIZE = 250
-CHUNK_OVERLAP = 50
+CHUNK_OVERLAP = 75
 
 # 推論時のパラメータ
 INFERENCE_MODEL = "gemini-3.5-flash-lite"
