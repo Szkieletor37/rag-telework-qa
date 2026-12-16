@@ -43,7 +43,7 @@ GEMINI_API_KEY_FREE = os.getenv('GEMINI_API_KEY_FREE')
 CLEANING_MODEL = "gemini-3.6-flash"
 
 # インデックス構築時のパラメータ
-CHUNK_SIZE = 1000
+CHUNK_SIZE = 250
 CHUNK_OVERLAP = 50
 
 # 推論時のパラメータ
@@ -51,8 +51,8 @@ INFERENCE_MODEL = "gemini-3.5-flash-lite"
 INFERENCE_MODEL_TEMPERATURE = 0.1
 
 # 検索関連のパラメータ
-TOP_K = 3
-EMBEDDING_MODEL = "nomic-embed-text"
+TOP_K = 5
+EMBEDDING_MODEL = "ruri-v3-30m"
 
 def get_generation_prompt_info(prompt_path: Path) -> dict:
     """回答生成時のプロンプトの内容等を取得する関数
