@@ -103,11 +103,15 @@ def main():
             indexing_config,
             run_options
         )
+
+        # 質問は常に1問なので、result[0]を取り出す
+        result = results[0]
  
         with st.chat_message("assistant"):
-            st.write(results["generated_answer"])
+            logger.debug(f"{results=}")
+            st.write(result["generated_answer"])
         
-        st.session_state.messages.append({"role": "assistant", "content": results["generated_answer"]})
+        st.session_state.messages.append({"role": "assistant", "content": result["generated_answer"]})
 
 
 
