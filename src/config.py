@@ -100,7 +100,7 @@ def get_default_inference_config() -> dict:
 
 def get_default_run_options() -> dict:
     return {
-        "save_dir": str(RESULTS_DIR),
+        "save_dir": str(RESULTS_TMP_DIR),
         "log_level": "DEBUG",
         # CLI実行の場合、引数での指定必須
         # None = streamlit での実行
