@@ -103,7 +103,7 @@ def generate_answer(inference_prompt: str, inference_model: Any, temperature: An
     return thought_process, generated_answer
 
 
-def rag_core_pipeline(evaluation_dataset: Any, win_host: Any, chroma_collection: Any, inference_config: dict, indexing_config: dict)->Any:
+def rag_core_pipeline(evaluation_dataset: Any, win_host: Any, chroma_collection: Any, inference_config: dict, indexing_config: dict, run_options: dict)->Any:
     """
     RAGのコアの部分を処理する関数
     """
@@ -140,7 +140,9 @@ def rag_core_pipeline(evaluation_dataset: Any, win_host: Any, chroma_collection:
         # モデルに質問文と検索結果を埋め込んだプロンプトを渡し、推論させる
         thought_process, generated_answer = generate_answer(inference_prompt_rendered, inference_config["generation"]["model_name"], inference_config["generation"]["temperature"])
 
-        scores = calc_scores(question_entry, retrieved_contexts_per_query)
+        scores = None 
+        if run_options["execution_source"] == "cli":
+            scores = calc_scores(question_entry, retrieved_contexts_per_query)
 
         result = {
             "generated_answer": generated_answer,

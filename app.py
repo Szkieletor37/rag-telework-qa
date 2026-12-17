@@ -75,15 +75,6 @@ def main():
 
         st.session_state.messages.append({"role": "user", "content": user_query_text})
 
-        result = rag_core_pipeline(user_query_text, win_host, st.session_state.collection, config)
-
-        logger.debug(f"RAGの結果: {result}")
-        # 検索チャンクを画面に表示する？
-        #with st.chat_message('assistant'):
-        #    st.write(f"RAGの結果: {result["retrieved_contexts"]}")
-
-        metadata = generate_metadata(execution_source="streamlit", description="test")
-
         evaluation_dataset = [{
             "question_id": None,
             "category": "demo",
@@ -95,12 +86,28 @@ def main():
             }]
         }]
 
-        save_experiment_result(evaluation_dataset, [result], metadata, (config | indexing_config), run_options)
+        results = rag_core_pipeline(evaluation_dataset, win_host, st.session_state.collection, inference_config, indexing_config, run_options)
+
+        logger.debug(f"RAGの結果: {results}")
+        # 検索チャンクを画面に表示する？
+        #with st.chat_message('assistant'):
+        #    st.write(f"RAGの結果: {result["retrieved_contexts"]}")
+
+        metadata = generate_metadata(execution_source="streamlit", description="demo")
+
+        save_experiment_result(
+            evaluation_dataset,
+            results,
+            metadata, 
+            inference_config,
+            indexing_config,
+            run_options
+        )
  
         with st.chat_message("assistant"):
-            st.write(result["generated_answer"])
+            st.write(results["generated_answer"])
         
-        st.session_state.messages.append({"role": "assistant", "content": result["generated_answer"]})
+        st.session_state.messages.append({"role": "assistant", "content": results["generated_answer"]})
 
 
 

@@ -121,7 +121,7 @@ def cli_eval(argv=None) -> Any:
     win_host = get_win_host()
     logger.debug(win_host)
 
-    results = rag_core_pipeline(evaluation_dataset, win_host, chroma_collection, inference_config, indexing_config)
+    results = rag_core_pipeline(evaluation_dataset, win_host, chroma_collection, inference_config, indexing_config, run_options)
 
     metadata = generate_metadata(execution_source="cli")
 
