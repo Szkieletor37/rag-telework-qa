@@ -4,7 +4,7 @@ import streamlit as st
 import chromadb
 import requests
 
-from src.config import setup_environment, DB_DIR, CLEANED_MD_DIR, TARGET_DOCUMENT_NAME, get_generation_and_retrieval_config, RESULTS_TMP_DIR
+from src.config import setup_environment, DB_DIR, CLEANED_MD_DIR, TARGET_DOCUMENT_NAME, build_inference_config, build_run_options
 from src.utils import get_win_host
 from src.rag.vector_store import init_chroma_client, get_chroma_collection, delete_chroma_collection, build_index
 from src.rag.core import rag_core_pipeline
@@ -18,21 +18,16 @@ logger.setLevel(DEBUG)
 
 def main():
 
-    config = get_generation_and_retrieval_config()
+    inference_config = build_inference_config(None, None, None, None, None)
 
-    run_options = {
-        # 
-        # Streamlit appからの実行は test として .../results/tmp/ に保存する
-        "is_test": True
-    }
+    run_options = build_run_options(None, None, None)
 
     chroma_client = init_chroma_client(DB_DIR)
 
-    chroma_collection = get_chroma_collection(chroma_client, config["retrieval"]["collection_name"])
+    chroma_collection = get_chroma_collection(chroma_client, inference_config["retrieval"]["collection_name"])
 
-    indexing_config = {
-        "indexing_config": chroma_collection.metadata
-    }
+    indexing_config = chroma_collection.metadata
+
     logger.debug(f"indexing_config: {indexing_config}")
 
     if "collection" not in st.session_state:
