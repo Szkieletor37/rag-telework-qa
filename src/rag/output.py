@@ -119,12 +119,13 @@ def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any,
                 indent=2
             )
 
-    save_scoring_csv(
-        evaluation_dataset=evaluation_dataset,
-        results=results,
-        metadata=metadata,
-        output_dir=dir_path
-    )
+    if run_options["execution_source"] == "cli":
+        save_scoring_csv(
+            evaluation_dataset=evaluation_dataset,
+            results=results,
+            metadata=metadata,
+            output_dir=dir_path
+        )
 
     logger.debug(f"完了: 実験結果を{dir_path}/ 下に出力しました。")
 
