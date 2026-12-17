@@ -9,6 +9,7 @@
   ideal_source:
     - chunk_id: ""
     - text: ""
+  source_excerpt: null
 
 # id: unanswerable_002
 - question_id: "unanswerable_002"
@@ -18,6 +19,7 @@
   ideal_source:
     - chunk_id: ""
     - text: ""
+  source_excerpt: null
 
 # id: unanswerable_003
 - question_id: "unanswerable_003"
@@ -27,6 +29,7 @@
   ideal_source:
     - chunk_id: ""
     - text: ""
+  source_excerpt: null
 
 # id: unanswerable_004
 - question_id: "unanswerable_004"
@@ -36,6 +39,7 @@
   ideal_source:
     - chunk_id: ""
     - text: ""
+  source_excerpt: null
 
 # id: unanswerable_005
 - question_id: "unanswerable_005"
@@ -45,3 +49,4 @@
   ideal_source:
     - chunk_id: ""
     - text: ""
+  source_excerpt: null
