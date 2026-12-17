@@ -20,7 +20,12 @@ def main():
 
     inference_config = build_inference_config(None, None, None, None, None)
 
-    run_options = build_run_options(None, None, None)
+    run_options = build_run_options(
+        save_dir=None, 
+        log_level=None, 
+        question_file_list=None, 
+        execution_source="streamlit"
+    )
 
     chroma_client = init_chroma_client(DB_DIR)
 

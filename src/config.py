@@ -105,6 +105,7 @@ def get_default_run_options() -> dict:
         # CLI実行の場合、引数での指定必須
         # None = streamlit での実行
         "question_file": None,
+        "execution_source": None,
     }
 
 def build_inference_config(model_name, temperature, generation_prompt_path, top_k, collection_name) -> Any:
@@ -131,7 +132,7 @@ def build_inference_config(model_name, temperature, generation_prompt_path, top_
     return config
 
 
-def build_run_options(save_dir: Path, log_level: str, question_file_list: list) -> Any:
+def build_run_options(save_dir: Path, log_level: str, question_file_list: list, execution_source: str) -> Any:
     """検索・生成時の実行時オプションについて、デフォルトの値を取得し、引数で指定されたものは上書きする関数
     """
 
@@ -147,6 +148,9 @@ def build_run_options(save_dir: Path, log_level: str, question_file_list: list) 
 
     if question_file_list is not None:
         run_options["question_file"] = [str(path) for path in question_file_list]
+
+    if execution_source is not None:
+        run_options["execution_source"] = execution_source
 
     return run_options
 

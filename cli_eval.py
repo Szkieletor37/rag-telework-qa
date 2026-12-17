@@ -100,7 +100,8 @@ def cli_eval(argv=None) -> Any:
     run_options = build_run_options(
         save_dir=getattr(args, "save_dir", None),
         log_level=getattr(args, "log_level", None),
-        question_file_list=getattr(args, "question_file", None)
+        question_file_list=getattr(args, "question_file", None),
+        execution_source="cli"
     )
     logger.debug(f"{run_options=}")
 
