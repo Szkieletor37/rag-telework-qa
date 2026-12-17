@@ -86,7 +86,7 @@ def main():
 
         evaluation_dataset = [{
             "question_id": None,
-            "category": None,
+            "category": "demo",
             "question": user_query_text,
             "ground_truth": None,
             "ideal_source": [{
