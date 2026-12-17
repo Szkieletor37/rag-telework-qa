@@ -44,7 +44,7 @@ CLEANING_MODEL = "gemini-3.6-flash"
 
 # インデックス構築時のパラメータ
 CHUNK_SIZE = 250
-CHUNK_OVERLAP = 75
+CHUNK_OVERLAP = 50
 
 # 推論時のパラメータ
 INFERENCE_MODEL = "gemini-3.5-flash-lite"
@@ -94,7 +94,7 @@ def get_default_inference_config() -> dict:
         },
         "retrieval": {
             "top_k": TOP_K,
-            "collection_name": "local_md_langchain_markdown-header"
+            "collection_name": "local_md_custom_markdown-header_size250_ovl50_ruri-30m"
         },
     }
 
