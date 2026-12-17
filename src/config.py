@@ -102,7 +102,9 @@ def get_default_run_options() -> dict:
     return {
         "save_dir": str(RESULTS_DIR),
         "log_level": "DEBUG",
-        "question_file": str(QUESTION_DIR / "test.yaml"),
+        # CLI実行の場合、引数での指定必須
+        # None = streamlit での実行
+        "question_file": None,
     }
 
 def build_inference_config(model_name, temperature, generation_prompt_path, top_k, collection_name) -> Any:
@@ -147,8 +149,6 @@ def build_run_options(save_dir: Path, log_level: str, question_file_list: list) 
         run_options["question_file"] = [str(path) for path in question_file_list]
 
     return run_options
-
-
 
 def setup_environment() -> None:
     """環境変数の設定とルートロガーの設定を行う関数"""
