@@ -4,7 +4,7 @@ import streamlit as st
 import chromadb
 import requests
 
-from src.config import setup_environment, DB_DIR, CLEANED_MD_DIR, TARGET_DOCUMENT_NAME, build_inference_config, build_run_options
+from src.config import setup_environment, DB_DIR, CLEANED_MD_DIR, TARGET_DOCUMENT_NAME, build_inference_config, build_run_options, get_indexing_config
 from src.utils import get_win_host
 from src.rag.vector_store import init_chroma_client, get_chroma_collection, delete_chroma_collection, build_index
 from src.rag.core import rag_core_pipeline
@@ -47,9 +47,20 @@ def main():
     st.sidebar.title("設定")
 
     if st.sidebar.button("インデックス作成"):
-        build_index(win_host, md_path=(CLEANED_MD_DIR / (TARGET_DOCUMENT_NAME + ".md")))
+        indexing_config = get_indexing_config()
+
+        build_index(
+            win_host, 
+            md_path=(CLEANED_MD_DIR / (TARGET_DOCUMENT_NAME + ".md")), 
+            indexing_config=indexing_config
+        )
+
+        chroma_collection = get_chroma_collection(chroma_client, inference_config["retrieval"]["collection_name"])
+        st.session_state.collection = chroma_collection
 
         st.sidebar.success("インデックス作成完了")
+
+        st.rerun()
 
 
     # 会話の履歴を保持
