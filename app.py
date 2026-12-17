@@ -108,7 +108,7 @@ def main():
         result = results[0]
  
         with st.chat_message("assistant"):
-            logger.debug(f"{results=}")
+            logger.debug(f"{result=}")
             st.write(result["generated_answer"])
         
         st.session_state.messages.append({"role": "assistant", "content": result["generated_answer"]})
