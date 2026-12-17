@@ -49,13 +49,16 @@ def calc_recall_at_k(ground_truth_source, retrieved_sources, k, threshold=0.10):
     hit = False
     hit_ranks = []
 
-    # 正解ソースを1つずつ見て、上位k件の中に閾値以上重なるものがあるか探す
-    source_excerpt = ground_truth_source["source_excerpt"]
-    for ret in top_k:
-        if overlap_ratio(source_excerpt, ret) >= threshold:
-            found += 1
-            hit = True
-            hit_ranks.append(ret["rank"])
+    # 正解ソースが設定されている場合
+    if ground_truth_source.get("source_excerpt", None) is not None:
+
+        # 正解ソースを1つずつ見て、上位k件の中に閾値以上重なるものがあるか探す
+        source_excerpt = ground_truth_source["source_excerpt"]
+        for ret in top_k:
+            if overlap_ratio(source_excerpt, ret) >= threshold:
+                found += 1
+                hit = True
+                hit_ranks.append(ret["rank"])
 
 
     return hit, hit_ranks, found / len(ground_truth_source)
