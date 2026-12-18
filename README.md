@@ -1,4 +1,4 @@
-# README.md
+# ナイーブな RAG アプリケーション
 
 RAG の学習のために作成。
 PDF を対象に query を検索して、回答する。
@@ -8,7 +8,13 @@ PDF を対象に query を検索して、回答する。
 ## 仕様
 * 複数のファイルによるインデックス構築には現状非対応
 
-## 準備
+## インストール方法
+### 1. リポジトリのクローン
+```.sh
+git clone <repository-url>
+cd rag-telework-qa
+```
+### 2. 
 * `.env` で、GEMINI_API_KEY(_FREE) を定義する。
   * デフォルトでは Gemini を前処理・推論で使用するようになっている。
 * `data/raw_pdf/` 配下に、検索対象の PDF を配置してください。
