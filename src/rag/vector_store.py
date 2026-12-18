@@ -9,7 +9,10 @@ from typing import Any
 import chromadb
 from flatten_dict import flatten
 import requests
+import torch
+import torch.nn.functional as F
 from tqdm import tqdm
+from sentence_transformers import SentenceTransformer
 
 from src.config import DB_DIR, EMBEDDING_MODEL, CHUNK_SIZE, CHUNK_OVERLAP
 from src.utils import _check_l2_normalized
@@ -23,18 +26,31 @@ def get_embeddings(texts: list[str], win_host: Any, embedding_model: Any) -> lis
 
     embeddings = []
 
-    for text in tqdm(texts):
-        r = requests.post(
-            f"http://{win_host}:12000/api/embed",
-            json={"model": embedding_model, "input": text}
-        )
-        data = r.json()
+    if embedding_model == "nomic-embed-text":
+        for text in tqdm(texts):
+            r = requests.post(
+                f"http://{win_host}:12000/api/embed",
+                json={"model": embedding_model, "input": text}
+            )
+            data = r.json()
 
-        embedding = data["embeddings"][0]
+            embedding = data["embeddings"][0]
 
-        _check_l2_normalized(embedding)
+            _check_l2_normalized(embedding)
 
-        embeddings.append(embedding)
+            embeddings.append(embedding)
+
+    elif embedding_model == "ruri-v3-30m":
+
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+
+        # HuggingFace からモデルをロード
+        model = SentenceTransformer("cl-nagoya/ruri-v3-30m", device=device)
+
+        # 埋め込みベクトルを生成
+        embeddings = model.encode(texts, convert_to_numpy=True)
+    else:
+        raise ValueError(f"埋め込みモデルに対応していません: {embedding_model}")
 
     return embeddings
 
@@ -123,6 +139,8 @@ def build_index(win_host: Any, md_path: Any, indexing_config: dict):
 
     if indexing_config["embedding"]["model_name"] == "nomic-embed-text":
         embed_model = "nomic"
+    elif indexing_config["embedding"]["model_name"] == "ruri-v3-30m":
+        embed_model = "ruri-30m"
     else:
         raise KeyError(f"indexing_config[\"embedding\"][\"model_name\"]が存在しません: {indexing_config["embedding"]["model_name"]}")
 

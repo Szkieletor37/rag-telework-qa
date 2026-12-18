@@ -100,7 +100,8 @@ def cli_eval(argv=None) -> Any:
     run_options = build_run_options(
         save_dir=getattr(args, "save_dir", None),
         log_level=getattr(args, "log_level", None),
-        question_file_list=getattr(args, "question_file", None)
+        question_file_list=getattr(args, "question_file", None),
+        execution_source="cli"
     )
     logger.debug(f"{run_options=}")
 
@@ -120,7 +121,7 @@ def cli_eval(argv=None) -> Any:
     win_host = get_win_host()
     logger.debug(win_host)
 
-    results = rag_core_pipeline(evaluation_dataset, win_host, chroma_collection, inference_config, indexing_config)
+    results = rag_core_pipeline(evaluation_dataset, win_host, chroma_collection, inference_config, indexing_config, run_options)
 
     metadata = generate_metadata(execution_source="cli")
 

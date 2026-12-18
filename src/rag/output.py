@@ -34,6 +34,7 @@ def build_scoring_dataframe(
     rows = []
     for question_entry, result in zip(evaluation_dataset, results):
         generated_answer = result.get("generated_answer")
+        scores = result.get("scores")
 
         rows.append(
             {
@@ -44,8 +45,10 @@ def build_scoring_dataframe(
                 "generated_answer": generated_answer,
                 "is_correct": "",
                 "is_refusal": "",
-                "Hit@3": "",
-                "Hit@20": "",
+                "Hit@1": scores.get("hit_at_1"),
+                "Hit@5": scores.get("hit_at_5"),
+                "Hit@10": scores.get("hit_at_10"),
+                "hit ranks@10": str(scores.get("hit_ranks_at_10")),
                 "memo": "",
             }
         )
@@ -58,8 +61,10 @@ def build_scoring_dataframe(
         "generated_answer",
         "is_correct",
         "is_refusal",
-        "Hit@3",
-        "Hit@20",
+        "Hit@1",
+        "Hit@5",
+        "Hit@10",
+        "hit ranks@10",
         "memo",
     ]
     return pd.DataFrame(rows, columns=columns)
@@ -114,12 +119,13 @@ def save_experiment_result(evaluation_dataset: Any, results: Any, metadata: Any,
                 indent=2
             )
 
-    save_scoring_csv(
-        evaluation_dataset=evaluation_dataset,
-        results=results,
-        metadata=metadata,
-        output_dir=dir_path
-    )
+    if run_options["execution_source"] == "cli":
+        save_scoring_csv(
+            evaluation_dataset=evaluation_dataset,
+            results=results,
+            metadata=metadata,
+            output_dir=dir_path
+        )
 
     logger.debug(f"完了: 実験結果を{dir_path}/ 下に出力しました。")
 

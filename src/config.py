@@ -43,7 +43,7 @@ GEMINI_API_KEY_FREE = os.getenv('GEMINI_API_KEY_FREE')
 CLEANING_MODEL = "gemini-3.6-flash"
 
 # インデックス構築時のパラメータ
-CHUNK_SIZE = 1000
+CHUNK_SIZE = 250
 CHUNK_OVERLAP = 50
 
 # 推論時のパラメータ
@@ -51,8 +51,8 @@ INFERENCE_MODEL = "gemini-3.5-flash-lite"
 INFERENCE_MODEL_TEMPERATURE = 0.1
 
 # 検索関連のパラメータ
-TOP_K = 3
-EMBEDDING_MODEL = "nomic-embed-text"
+TOP_K = 5
+EMBEDDING_MODEL = "ruri-v3-30m"
 
 def get_generation_prompt_info(prompt_path: Path) -> dict:
     """回答生成時のプロンプトの内容等を取得する関数
@@ -94,15 +94,18 @@ def get_default_inference_config() -> dict:
         },
         "retrieval": {
             "top_k": TOP_K,
-            "collection_name": "local_md_langchain_markdown-header"
+            "collection_name": "local_md_custom_markdown-header_size250_ovl50_ruri-30m"
         },
     }
 
 def get_default_run_options() -> dict:
     return {
-        "save_dir": str(RESULTS_DIR),
+        "save_dir": str(RESULTS_TMP_DIR),
         "log_level": "DEBUG",
-        "question_file": str(QUESTION_DIR / "test.yaml"),
+        # CLI実行の場合、引数での指定必須
+        # None = streamlit での実行
+        "question_file": None,
+        "execution_source": None,
     }
 
 def build_inference_config(model_name, temperature, generation_prompt_path, top_k, collection_name) -> Any:
@@ -129,7 +132,7 @@ def build_inference_config(model_name, temperature, generation_prompt_path, top_
     return config
 
 
-def build_run_options(save_dir: Path, log_level: str, question_file_list: list) -> Any:
+def build_run_options(save_dir: Path, log_level: str, question_file_list: list, execution_source: str) -> Any:
     """検索・生成時の実行時オプションについて、デフォルトの値を取得し、引数で指定されたものは上書きする関数
     """
 
@@ -146,9 +149,10 @@ def build_run_options(save_dir: Path, log_level: str, question_file_list: list) 
     if question_file_list is not None:
         run_options["question_file"] = [str(path) for path in question_file_list]
 
+    if execution_source is not None:
+        run_options["execution_source"] = execution_source
+
     return run_options
-
-
 
 def setup_environment() -> None:
     """環境変数の設定とルートロガーの設定を行う関数"""
